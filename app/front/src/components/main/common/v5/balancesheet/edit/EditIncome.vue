@@ -48,7 +48,7 @@ const searchList: Ref<BalancesheetIncomeV05BaseEntityInterface[]> = ref([]);
 function onSearch() {
     // alert(JSON.stringify(searchDto.value));
     const editEntity1: Ref<BalancesheetIncomeV05BaseEntityInterface> = ref(new BalancesheetIncomeV05BaseEntity());
-    editEntity1.value.tableYear = tableYear.value;    
+    editEntity1.value.tableYear = tableYear.value;
     editEntity1.value.youshikiKbn = ShuushiDocV5YoushikiKbnConstants.KIKANSHI;
     editEntity1.value.itemName = "機関誌定期購読料";
     editEntity1.value.kingaku = 50000;
@@ -59,7 +59,7 @@ function onSearch() {
     editEntity1.value.kanrenshaShokugyou = "さすらい人";
     searchList.value.push(editEntity1.value);
     const editEntity2: Ref<BalancesheetIncomeV05BaseEntityInterface> = ref(new BalancesheetIncomeV05BaseEntity());
-    editEntity2.value.tableYear = tableYear.value;    
+    editEntity2.value.tableYear = tableYear.value;
     searchList.value.push(editEntity2.value);
 }
 
@@ -264,6 +264,7 @@ function recieveKingaku(kingaku: number, index: number) {
     const tmpEntity: undefined | BalancesheetIncomeV05BaseEntityInterface = searchList.value[index];
     if (undefined !== tmpEntity) {
         tmpEntity.kingaku = kingaku;
+        tmpEntity.isEditRequire = true;
     } else {
         infoLevel.value = MessageConstants.LEVEL_ERROR;
         messageType.value = MessageConstants.VIEW_OK;
@@ -431,7 +432,7 @@ function recieveCancel() {
                     </td>
                     <td><button>参照</button></td>
                     <td><button @click="onEdit(editEntity, index)">編集{{ convertRequiredString(editEntity.isEditRequire)
-                    }}</button>
+                            }}</button>
                     </td>
                 </tr>
             </tbody>

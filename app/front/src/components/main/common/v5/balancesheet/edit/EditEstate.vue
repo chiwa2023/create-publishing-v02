@@ -64,6 +64,7 @@ function recieveKingaku(kingaku: number, index: number) {
     const tmpEntity: undefined | BalancesheetEstateV05BaseEntityInterface = searchList.value[index];
     if (undefined !== tmpEntity) {
         tmpEntity.kingaku = kingaku;
+        tmpEntity.isEditRequire = true;
     } else {
         infoLevel.value = MessageConstants.LEVEL_ERROR;
         messageType.value = MessageConstants.VIEW_OK;
@@ -143,6 +144,16 @@ function recieveSave(savedEntity: BalancesheetEstateV05BaseEntityInterface, inde
 }
 function recieveCancel() {
     isShow.value = false;
+}
+function onEdakbnChange(index: number) {
+    const tmpEntity: undefined | BalancesheetEstateV05BaseEntityInterface = searchList.value[index];
+    if (undefined !== tmpEntity) {
+        tmpEntity.isEditRequire = true;
+    } else {
+        infoLevel.value = MessageConstants.LEVEL_ERROR;
+        messageType.value = MessageConstants.VIEW_OK;
+        message.value = getErrorUniqueIdMessage(index);
+    }
 }
 </script>
 <template>
@@ -242,7 +253,7 @@ function recieveCancel() {
                     </td>
 
                     <td>
-                        <select v-model="editEntity.youshikiEdaKbn">
+                        <select v-model="editEntity.youshikiEdaKbn" @change="onEdakbnChange(index)">
                             <option :value="ShuushiDocV5YoushikiEdaShisanConstants.TOCHI">{{
                                 ShuushiDocV5YoushikiEdaShisanConstants.TOCHI_TEXT }}</option>
                             <option :value="ShuushiDocV5YoushikiEdaShisanConstants.TATEMONO">{{
