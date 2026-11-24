@@ -18,4 +18,59 @@ export default class RoutePathConstants {
     // /** 開発台紙 */
     static readonly PAGE_COMPONENT: string = this.BASE_PATH + "/component";
 
+
+    /** 書証アップロード */
+    static readonly PAGE_UPLOAD_CSV: string = this.BASE_PATH + "/upload-csv";
+    static readonly PAGE_UPLOAD_OTHER: string = this.BASE_PATH + "/upload-other";
+
+    /** 収支報告書編集(v05) */
+    static readonly PAGE_EDIT_BALANCESHEET_V05: string = this.BASE_PATH + "/edit-balancesheet-v05";
+
+    /** アップロード済仕訳(v05) */
+    static readonly PAGE_JOURNAL_V05: string = this.BASE_PATH + "/journal-v05";
+
+    /** 政治資金収支報告書様式区分3V05View */
+    static readonly PAGE_SHUUSHI_V05_01: string = this.BASE_PATH + "/view-shushi-v05-youshiki01";
+    static readonly PAGE_SHUUSHI_V05_02: string = this.BASE_PATH + "/view-shushi-v05-youshiki02";
+    static readonly PAGE_SHUUSHI_V05_03: string = this.BASE_PATH + "/view-shushi-v05-youshiki03";
+    static readonly PAGE_SHUUSHI_V05_04: string = this.BASE_PATH + "/view-shushi-v05-youshiki04";
+    static readonly PAGE_SHUUSHI_V05_05: string = this.BASE_PATH + "/view-shushi-v05-youshiki05";
+    static readonly PAGE_SHUUSHI_V05_06: string = this.BASE_PATH + "/view-shushi-v05-youshiki06";
+    static readonly PAGE_SHUUSHI_V05_0701: string = this.BASE_PATH + "/view-shushi-v05-youshiki0701";
+    static readonly PAGE_SHUUSHI_V05_0702: string = this.BASE_PATH + "/view-shushi-v05-youshiki0702";
+    static readonly PAGE_SHUUSHI_V05_0703: string = this.BASE_PATH + "/view-shushi-v05-youshiki0703";
+    static readonly PAGE_SHUUSHI_V05_0801: string = this.BASE_PATH + "/view-shushi-v05-youshiki0801";
+    static readonly PAGE_SHUUSHI_V05_0802: string = this.BASE_PATH + "/view-shushi-v05-youshiki0802";
+    static readonly PAGE_SHUUSHI_V05_0803: string = this.BASE_PATH + "/view-shushi-v05-youshiki0803";
+    static readonly PAGE_SHUUSHI_V05_09: string = this.BASE_PATH + "/view-shushi-v05-youshiki09";
+    static readonly PAGE_SHUUSHI_V05_10: string = this.BASE_PATH + "/view-shushi-v05-youshiki10";
+    static readonly PAGE_SHUUSHI_V05_1101: string = this.BASE_PATH + "/view-shushi-v05-youshiki1101";
+    static readonly PAGE_SHUUSHI_V05_1102: string = this.BASE_PATH + "/view-shushi-v05-youshiki1102";
+    static readonly PAGE_SHUUSHI_V05_1103: string = this.BASE_PATH + "/view-shushi-v05-youshiki1103";
+    static readonly PAGE_SHUUSHI_V05_1201: string = this.BASE_PATH + "/view-shushi-v05-youshiki1201";
+    static readonly PAGE_SHUUSHI_V05_1202: string = this.BASE_PATH + "/view-shushi-v05-youshiki1202";
+    static readonly PAGE_SHUUSHI_V05_1203: string = this.BASE_PATH + "/view-shushi-v05-youshiki1203";
+    static readonly PAGE_SHUUSHI_V05_13: string = this.BASE_PATH + "/view-shushi-v05-youshiki13";
+    static readonly PAGE_SHUUSHI_V05_14: string = this.BASE_PATH + "/view-shushi-v05-youshiki14";
+    static readonly PAGE_SHUUSHI_V05_15: string = this.BASE_PATH + "/view-shushi-v05-youshiki15";
+    static readonly PAGE_SHUUSHI_V05_16: string = this.BASE_PATH + "/view-shushi-v05-youshiki16";
+    static readonly PAGE_SHUUSHI_V05_17: string = this.BASE_PATH + "/view-shushi-v05-youshiki17";
+    static readonly PAGE_SHUUSHI_V05_1801: string = this.BASE_PATH + "/view-shushi-v05-youshiki1801";
+    static readonly PAGE_SHUUSHI_V05_1802: string = this.BASE_PATH + "/view-shushi-v05-youshiki1802";
+    static readonly PAGE_SHUUSHI_V05_1803: string = this.BASE_PATH + "/view-shushi-v05-youshiki1803";
+    static readonly PAGE_SHUUSHI_V05_1804: string = this.BASE_PATH + "/view-shushi-v05-youshiki1804";
+    static readonly PAGE_SHUUSHI_V05_1805: string = this.BASE_PATH + "/view-shushi-v05-youshiki1805";
+    static readonly PAGE_SHUUSHI_V05_1806: string = this.BASE_PATH + "/view-shushi-v05-youshiki1806";
+    static readonly PAGE_SHUUSHI_V05_1807: string = this.BASE_PATH + "/view-shushi-v05-youshiki1807";
+    static readonly PAGE_SHUUSHI_V05_1808: string = this.BASE_PATH + "/view-shushi-v05-youshiki1808";
+    static readonly PAGE_SHUUSHI_V05_1809: string = this.BASE_PATH + "/view-shushi-v05-youshiki1809";
+    static readonly PAGE_SHUUSHI_V05_1810: string = this.BASE_PATH + "/view-shushi-v05-youshiki1810";
+    static readonly PAGE_SHUUSHI_V05_1811: string = this.BASE_PATH + "/view-shushi-v05-youshiki1811";
+    static readonly PAGE_SHUUSHI_V05_1812: string = this.BASE_PATH + "/view-shushi-v05-youshiki1812";
+    static readonly PAGE_SHUUSHI_V05_19: string = this.BASE_PATH + "/view-shushi-v05-youshiki19";
+    static readonly PAGE_SHUUSHI_V05_20: string = this.BASE_PATH + "/view-shushi-v05-youshiki20";
+
+    // /** 政治資金収支報告書様式区分3V05編集View */
+    // static readonly PAGE_SHUUSHI_V05_03_EDIT: string = this.BASE_PATH + "/edit-view-shushi-v05-youshiki03";
+
 }
