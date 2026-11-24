@@ -31,7 +31,7 @@ const props = defineProps<{ rowDto: Row070812MediationDtoInterface }>();
 <template>
     <td>{{ props.rowDto.ichirenNo }}</td>
     <td>{{ props.rowDto.name }}</td>
-    <td>{{ getKingakuString(props.rowDto.kingaku) }}</td>
+    <td class="kingaku">{{ getKingakuString(props.rowDto.kingaku) }}</td>
     <td>{{ props.rowDto.accrualDate }}</td>
     <td>{{ props.rowDto.periodMediate }}</td>
     <td>{{ props.rowDto.juusho }}</td>

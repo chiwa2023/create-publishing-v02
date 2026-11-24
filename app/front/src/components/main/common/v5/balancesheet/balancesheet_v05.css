@@ -54,11 +54,12 @@ td {
   text-align: right;
 }
 
-/* 帳票共通の金額列（3列目）フォールバック */
+/* 帳票共通の金額列（3列目）フォールバック
 table tbody tr td:nth-child(3) {
   text-align: right;
 }
-
+ */
+ 
 /* 印刷制御: 画面上では表示、印刷時には非表示 */
 @media print {
   .no-print {

@@ -76,7 +76,7 @@ onMounted(() => {
                 <tr>
                     <td>&nbsp;</td>
                     <th>合計</th>
-                    <td>{{ getKingakuString(viewDto.sheet071000SpecificPartyDto.pageTotal) }}</td>
+                    <td class="kingaku">{{ getKingakuString(viewDto.sheet071000SpecificPartyDto.pageTotal) }}</td>
                     <td colspan="4">&nbsp;</td>
                 </tr>
             </tbody>

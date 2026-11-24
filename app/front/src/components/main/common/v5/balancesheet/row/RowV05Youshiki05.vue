@@ -31,7 +31,7 @@ const props = defineProps<{ rowDto: Row070500RelatedToGrantsDtoInterface }>();
 <template>
     <td>{{ props.rowDto.ichirenNo }}</td>
     <td>{{ props.rowDto.honbuShibuName }}</td>
-    <td>{{ getKingakuString(props.rowDto.kingaku) }}</td>
+    <td class="kingaku">{{ getKingakuString(props.rowDto.kingaku) }}</td>
     <td>{{ props.rowDto.accrualDate }}</td>
     <td>{{ props.rowDto.jimushoJuusho }}</td>
     <td>{{ props.rowDto.bikou }}</td>

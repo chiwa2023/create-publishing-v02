@@ -31,7 +31,7 @@ const props = defineProps<{ rowDto: Row071000SpecificPartyDtoInterface }>();
 <template>
     <td>{{ props.rowDto.ichirenNo }}</td>
     <td>{{ props.rowDto.partyName }}</td>
-    <td>{{ getKingakuString(props.rowDto.kingaku) }}</td>
+    <td class="kingaku">{{ getKingakuString(props.rowDto.kingaku) }}</td>
     <td>{{ props.rowDto.shiharaisu }}</td>
     <td>{{ props.rowDto.accrualDate }}</td>
     <td>{{ props.rowDto.kaisaiBasho }}</td>

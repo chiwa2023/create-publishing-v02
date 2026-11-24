@@ -32,7 +32,7 @@ const props = defineProps<{ rowDto: Row070900AnonymousIPartyDtoInterface }>();
 <template>
     <td>{{ props.rowDto.ichirenNo }}</td>
     <td>{{ props.rowDto.basho }}</td>
-    <td>{{ getKingakuString(props.rowDto.kingaku) }}</td>
+    <td class="kingaku">{{ getKingakuString(props.rowDto.kingaku) }}</td>
     <td>{{ props.rowDto.accrualDate }}</td>
     <td>{{ props.rowDto.bikou }}</td>
 </template>

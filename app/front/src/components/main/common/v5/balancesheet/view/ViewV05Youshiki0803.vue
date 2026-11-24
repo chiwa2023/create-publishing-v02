@@ -82,7 +82,7 @@ onMounted(() => {
                 <tr>
                     <td>&nbsp;</td>
                     <th>その他の寄付</th>
-                    <td>{{
+                    <td class="kingaku">{{
                         getKingakuString(Number(viewDto.allSheetKbn070803Dto.sheet070803MediationPoliticOrgDto.sonotaTotal))
                     }}</td>
                     <td colspan="5">&nbsp;</td>
@@ -90,7 +90,7 @@ onMounted(() => {
                 <tr>
                     <td>&nbsp;</td>
                     <th>合計</th>
-                    <td>{{ getKingakuString(viewDto.allSheetKbn070803Dto.sheet070803MediationPoliticOrgDto.pageTotal) }}
+                    <td class="kingaku">{{ getKingakuString(viewDto.allSheetKbn070803Dto.sheet070803MediationPoliticOrgDto.pageTotal) }}
                     </td>
                     <td colspan="5">&nbsp;</td>
                 </tr>

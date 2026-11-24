@@ -31,7 +31,7 @@ const props = defineProps<{ rowDto: Row070400BorrowedMoneyDtoInterface }>();
 <template>
     <td>{{ props.rowDto.ichirenNo }}</td>
     <td>{{ props.rowDto.karisaki }}</td>
-    <td>{{ getKingakuString(props.rowDto.kingaku) }}</td>
+    <td class="kingaku">{{ getKingakuString(props.rowDto.kingaku) }}</td>
     <td>{{ props.rowDto.bikou }}</td>
 </template>
 <style scoped>

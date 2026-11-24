@@ -30,7 +30,7 @@ const props = defineProps<{ rowDto: Row071800ClassificationAssetsDtoInterface }>
 <template>
     <td>{{ props.rowDto.ichirenNo }}</td>
     <td>{{ props.rowDto.tekiyou }}</td>
-    <td>{{ getKingakuString(props.rowDto.kingaku) }}</td>
+    <td class="kingaku">{{ getKingakuString(props.rowDto.kingaku) }}</td>
     <td>{{ props.rowDto.accrualDate }}</td>
     <td>{{ props.rowDto.biko }}</td>
 </template>
