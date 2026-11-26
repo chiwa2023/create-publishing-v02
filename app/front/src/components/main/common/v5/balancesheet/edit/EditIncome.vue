@@ -65,6 +65,7 @@ function onSearch() {
 
 // 様式番号検索条件 
 const SEARCH_OK: boolean = true;
+// 機関誌
 const isSearchKikanshi: Ref<boolean> = ref(SEARCH_OK);
 // 借入金
 const isSearchShakunyukin: Ref<boolean> = ref(SEARCH_OK);

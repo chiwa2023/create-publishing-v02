@@ -69,7 +69,6 @@ class BalancesheetIncomeV05BaseEntity implements BalancesheetIncomeV05BaseEntity
     /** 発生年 */
     tableYear: number;
 
-
     /** 様式区分 */
     youshikiKbn: number;
 
