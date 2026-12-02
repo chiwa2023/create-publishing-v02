@@ -14,6 +14,12 @@ interface BalancesheetOutcomeV05BaseEntityInterface {
     /** 金額 */
     kingaku: number;
 
+    /** 金額(交付金充当) */
+    kingakuKoufukin: number;
+
+    /** 金額(自団体基金充当) */
+    kingakuMyFund: number;
+
     /** 発生日(和暦) */
     accrualDate: string;
 
@@ -74,6 +80,12 @@ class BalancesheetOutcomeV05BaseEntity implements BalancesheetOutcomeV05BaseEnti
     /** 金額 */
     kingaku: number;
 
+    /** 金額(交付金充当) */
+    kingakuKoufukin: number;
+
+    /** 金額(自団体基金充当) */
+    kingakuMyFund: number;
+
     /** 発生日(和暦) */
     accrualDate: string;
 
@@ -130,6 +142,8 @@ class BalancesheetOutcomeV05BaseEntity implements BalancesheetOutcomeV05BaseEnti
         this.youshikiKbn = INIT_NUMBER;
         this.youshikiEdaKbn = INIT_NUMBER;
         this.kingaku = INIT_NUMBER;
+        this.kingakuKoufukin = INIT_NUMBER;
+        this.kingakuMyFund = INIT_NUMBER;
         this.accrualDate = INIT_STRING;
         this.accrualDateValueString = INIT_DATE;
         this.himoku = INIT_STRING;

@@ -80,7 +80,37 @@ export default class RoutePathConstants {
     static readonly PAGE_SHUUSHI_V05_19: string = this.BASE_PATH + "/view-shushi-v05-youshiki19";
     static readonly PAGE_SHUUSHI_V05_20: string = this.BASE_PATH + "/view-shushi-v05-youshiki20";
 
-    // /** 政治資金収支報告書様式区分3V05編集View */
-    // static readonly PAGE_SHUUSHI_V05_03_EDIT: string = this.BASE_PATH + "/edit-view-shushi-v05-youshiki03";
+    /** 政党交付金使途報告書紙形式プレビュー */
+    static readonly PAGE_SHITO_V05_1401: string = this.BASE_PATH + "/view-shito-v05-1401";
+    static readonly PAGE_SHITO_V05_1402: string = this.BASE_PATH + "/view-shito-v05-1402";
+    static readonly PAGE_SHITO_V05_1403: string = this.BASE_PATH + "/view-shito-v05-1403";
+    static readonly PAGE_SHITO_V05_1501: string = this.BASE_PATH + "/view-shito-v05-1501";
+    static readonly PAGE_SHITO_V05_1502: string = this.BASE_PATH + "/view-shito-v05-1502";
+    static readonly PAGE_SHITO_V05_1503: string = this.BASE_PATH + "/view-shito-v05-1503";
+    static readonly PAGE_SHITO_V05_1504: string = this.BASE_PATH + "/view-shito-v05-1504";
+    static readonly PAGE_SHITO_V05_1505: string = this.BASE_PATH + "/view-shito-v05-1505";
+    static readonly PAGE_SHITO_V05_1506: string = this.BASE_PATH + "/view-shito-v05-1506";
+    static readonly PAGE_SHITO_V05_1507: string = this.BASE_PATH + "/view-shito-v05-1507";
+    static readonly PAGE_SHITO_V05_1508: string = this.BASE_PATH + "/view-shito-v05-1508";
+    static readonly PAGE_SHITO_V05_1509: string = this.BASE_PATH + "/view-shito-v05-1509";
+    static readonly PAGE_SHITO_V05_1600: string = this.BASE_PATH + "/view-shito-v05-1601";
+
+    /** 関連者追加属性 */
+    static readonly PAGE_EDIT_KANRENSHA_ATTRIBUTE: string = this.BASE_PATH + "/edit-kanrensha-attribute";
+
+    /** 継続事業明細編集 */
+    static readonly PAGE_UPDATE_KEIZOKU_MEISAI: string = this.BASE_PATH + "/update-keizoku-jigyou-meisei";
+
+    /** 継続事業マスタ修正 */
+    static readonly PAGE_EDIT_KEIZOKU_MASTER: string = this.BASE_PATH + "/edit-keizoku-jigyou-master";
+
+    /** 支出処理補助 */
+    static readonly PAGE_PAYMENT_SUPPORT: string = this.BASE_PATH + "/patment-support";
+
+
+
+    /** 金融機関マスタ */
+    static readonly PAGE_EDIT_FINANCIAL_ORG: string = this.BASE_PATH + "/edit-financial-org";
+    static readonly PAGE_REGIST_BULK_FINANCIAL_ORG: string = this.BASE_PATH + "/regist-bulk-financial-org";
 
 }

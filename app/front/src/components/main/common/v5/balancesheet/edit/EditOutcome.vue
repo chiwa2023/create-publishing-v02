@@ -236,9 +236,6 @@ function recieveYoushikiKbnInterface(youshikiKbn: number, youshikiKbnEda: number
         }
         else {
             tmpEntity.youshikiEdaKbn = youshikiKbnEda;
-            if (tmpEntity.youshikiEdaKbn !== ShuushiDocV5YoushikiEdaIncomeConstants.NO_SET) {
-                tmpEntity.kanrenshaKbn = tmpEntity.youshikiEdaKbn;
-            }
         }
         tmpEntity.isEditRequire = true;
     } else {
@@ -361,10 +358,12 @@ function recieveCancel() {
                 <tr v-for="(editEntity, index) in searchList">
                     <td><input type="date" v-model="editEntity.accrualDateValueString" @change="onDateChange(index)">
                     </td>
-                    <YoushikiKbnOutcomeSelect :youshiki-kbn="editEntity.youshikiKbn"
-                        :youshiki-kbn-eda="editEntity.youshikiEdaKbn" :index="index"
-                        @send-youshiki-kbn-interface="recieveYoushikiKbnInterface">
-                    </YoushikiKbnOutcomeSelect>
+                    <td>
+                        <YoushikiKbnOutcomeSelect :youshiki-kbn="editEntity.youshikiKbn"
+                            :youshiki-kbn-eda="editEntity.youshikiEdaKbn" :index="index"
+                            @send-youshiki-kbn-interface="recieveYoushikiKbnInterface">
+                        </YoushikiKbnOutcomeSelect>
+                    </td>
                     <td>{{ editEntity.himoku }}</td>
                     <td>{{ editEntity.itemName }}</td>
                     <td>

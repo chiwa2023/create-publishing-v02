@@ -70,8 +70,34 @@ const routes = [
     { path: RoutePathConstants.PAGE_SHUUSHI_V05_19, name: "ViewV05Youshiki19", component: () => import("./components/main/common/v5/balancesheet/view/ViewV05Youshiki19.vue") },
     { path: RoutePathConstants.PAGE_SHUUSHI_V05_20, name: "ViewV05Youshiki20", component: () => import("./components/main/common/v5/balancesheet/view/ViewV05Youshiki20.vue") },
 
-    // /** 政治資金収支報告書V05編集View */
-    // { path: RoutePathConstants.PAGE_SHUUSHI_V05_03_EDIT, name: "EditViewV05Youshiki03", component: () => import("./components/main/common/v5/balancesheet/view_edit/EditViewV05Youshiki03.vue") },
+    /** 政党交付金使途報告書V05View */
+    { path: RoutePathConstants.PAGE_SHITO_V05_1401, name: "ViewV05Shito04141", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04141.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1402, name: "ViewV05Shito04142", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04142.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1403, name: "ViewV05Shito04143", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04143.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1501, name: "ViewV05Shito04151", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04151.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1502, name: "ViewV05Shito04152", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04152.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1503, name: "ViewV05Shito04153", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04153.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1504, name: "ViewV05Shito04154", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04154.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1505, name: "ViewV05Shito04155", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04155.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1506, name: "ViewV05Shito04156", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04156.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1507, name: "ViewV05Shito04157", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04157.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1508, name: "ViewV05Shito04158", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04158.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1509, name: "ViewV05Shito04159", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04159.vue") },
+    { path: RoutePathConstants.PAGE_SHITO_V05_1600, name: "ViewV05Shito04160", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04160.vue") },
+
+    /** 関連者追加属性 */
+    { path: RoutePathConstants.PAGE_EDIT_KANRENSHA_ATTRIBUTE, name: "EditKanrenshaAttribute", component: () => import("./components/main/pages/kanrensha_attribute/EditKanrenshaAttribute.vue") },
+
+    /** 継続事業 */
+    { path: RoutePathConstants.PAGE_UPDATE_KEIZOKU_MEISAI, name: "EditKeizokujigyou", component: () => import("./components/main/pages/keizokujigyou/EditKeizokujigyou.vue") },
+    { path: RoutePathConstants.PAGE_EDIT_KEIZOKU_MASTER, name: "UpdateJigyouMeisai", component: () => import("./components/main/pages/keizokujigyou/UpdateJigyouMeisai.vue") },
+
+    /** 支出処理補助 */
+    { path: RoutePathConstants.PAGE_PAYMENT_SUPPORT, name: "PaymentSupport", component: () => import("./components/main/pages/payment_support/PaymentSupport.vue") },
+
+    /** 金融機関マスタ */
+    { path: RoutePathConstants.PAGE_EDIT_FINANCIAL_ORG, name: "EditFinancialOrg", component: () => import("./components/main/pages/financial_institution/EditFinancialOrg.vue") },
+    { path: RoutePathConstants.PAGE_REGIST_BULK_FINANCIAL_ORG, name: "RegistBulkFinancialOrg", component: () => import("./components/main/pages/financial_institution/RegistBulkFinancialOrg.vue") },
 
 ];
 
