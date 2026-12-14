@@ -123,7 +123,7 @@ function recieveSubmit() {
         </div>
 
         <div class="right-area">
-            <input type="number" v-model="joubunNo" class="short" disabled="true">条：
+            第<input type="number" v-model="joubunNo" class="short" disabled="true">条：
             <input type="text" v-model="joubunBody" class="name-input left-space" :disabled="!isProhibitSave">
             <button class="left-space" :disabled="!isProhibitSave" @click="onStop">取り消し</button>
             <button class="left-space" :disabled="!isProhibitSave" @click="onSet">保存</button>
@@ -140,7 +140,7 @@ function recieveSubmit() {
                     <table>
                         <tbody v-for="dto, index in list">
                             <tr>
-                                <td>{{ dto.tohshiNo }}条：{{ dto.bodyString }}</td>
+                                <td>第{{ dto.tohshiNo }}条：{{ dto.bodyString }}</td>
                                 <td><button @click="onDelete(index)" :disabled="isProhibitSave"">削除</button></td>
                                 <td><button @click=" onEdit(index)" :disabled="isProhibitSave">編集</button></td>
                             </tr>

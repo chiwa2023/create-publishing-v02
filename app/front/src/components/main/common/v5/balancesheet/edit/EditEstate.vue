@@ -59,7 +59,6 @@ function onSearch() {
     searchList.value.push(editEntity2.value);
 }
 
-
 function recieveKingaku(kingaku: number, index: number) {
     const tmpEntity: undefined | BalancesheetEstateV05BaseEntityInterface = searchList.value[index];
     if (undefined !== tmpEntity) {

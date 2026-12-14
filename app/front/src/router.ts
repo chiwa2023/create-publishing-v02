@@ -85,6 +85,13 @@ const routes = [
     { path: RoutePathConstants.PAGE_SHITO_V05_1509, name: "ViewV05Shito04159", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04159.vue") },
     { path: RoutePathConstants.PAGE_SHITO_V05_1600, name: "ViewV05Shito04160", component: () => import("./components/main/common/v5/shito/view/ViewV05Shito04160.vue") },
 
+    /** 政治団体設立 */
+    { path: RoutePathConstants.PAGE_ESTABLISH_SEIJIDANTAI, name: "EstablishSeijidantai", component: () => import("./components/main/pages/establish/EstablishSeijidantai.vue") },
+    { path: RoutePathConstants.PAGE_EDIT_SEIJIDANTAI, name: "EditSeijidantaiProperty", component: () => import("./components/main/pages/edit_org/EditSeijidantaiProperty.vue") },
+    { path: RoutePathConstants.PAGE_SEIJIDANTAI_SETSURITSUTODOKE, name: "SeijidantaiSetsuritsuTdoke", component: () => import("./components/main/common/establish/SeijidantaiSetsuritsuTdoke.vue") },
+    { path: RoutePathConstants.PAGE_SEIJIDANTAI_DANTAI_KIYAKU, name: "DantaiKiyaku", component: () => import("./components/main/common/establish/DantaiKiyaku.vue") },
+    { path: RoutePathConstants.PAGE_SEIJIDANTAI_IDOUTODOKE, name: "Idoutodoke", component: () => import("./components/main/common/establish/Idoutodoke.vue") },
+
     /** 関連者追加属性 */
     { path: RoutePathConstants.PAGE_EDIT_KANRENSHA_ATTRIBUTE, name: "EditKanrenshaAttribute", component: () => import("./components/main/pages/kanrensha_attribute/EditKanrenshaAttribute.vue") },
 

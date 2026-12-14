@@ -262,9 +262,6 @@ class SelectSeijidantaiKbnDto implements SelectSeijidantaiKbnDtoInterface {
     /**　政治家3現職候補者の別  */
     politician3GenshokuKouho: number;
 
-
-
-
     /**
      * コンストラクタ
      */
@@ -292,7 +289,7 @@ class SelectSeijidantaiKbnDto implements SelectSeijidantaiKbnDtoInterface {
         this.politician1LocalGovCode = INIT_STRING;
         this.politician1LocalGovName = INIT_STRING;
         this.politician1GiinShubetsu = INIT_NUMBER;
-        this.politician1GenshokuKouho = INIT_NUMBER;
+        this.politician1GenshokuKouho = -1;
 
 
         this.politician2Id = INIT_NUMBER;
@@ -305,7 +302,7 @@ class SelectSeijidantaiKbnDto implements SelectSeijidantaiKbnDtoInterface {
         this.politician2LocalGovCode = INIT_STRING;
         this.politician2LocalGovName = INIT_STRING;
         this.politician2GiinShubetsu = INIT_NUMBER;
-        this.politician2GenshokuKouho = INIT_NUMBER;
+        this.politician2GenshokuKouho = -1;
 
         this.politician3Id = INIT_NUMBER;
         this.politician3Code = INIT_STRING;
@@ -317,7 +314,7 @@ class SelectSeijidantaiKbnDto implements SelectSeijidantaiKbnDtoInterface {
         this.politician3LocalGovCode = INIT_STRING;
         this.politician3LocalGovName = INIT_STRING;
         this.politician3GiinShubetsu = INIT_NUMBER;
-        this.politician3GenshokuKouho = INIT_NUMBER;
+        this.politician3GenshokuKouho = -1;
 
     }
 }

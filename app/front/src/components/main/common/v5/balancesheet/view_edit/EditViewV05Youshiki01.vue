@@ -1,77 +1,61 @@
-﻿<script setup lang="ts">
-import { InputAccessDto, InputAddressDto, InputOrgNameDto, InputPref, MessageConstants, MessageView, SeijidantaiDantaiKbnConstants, ViewInputAccess, ViewInputAddress, ViewInputOrgName, type InputAccessDtoInterface, type InputAddressDtoInterface, type InputOrgNameDtoInterface } from 'seijishikin-jp-normalize_common-tool';
+<script setup lang="ts">
+import {
+    InputAccessDto,
+    InputAddressDto,
+    InputOrgNameDto,
+    InputPref,
+    MessageConstants,
+    MessageView,
+    SeijidantaiDantaiKbnConstants,
+    ViewInputAccess,
+    ViewInputAddress,
+    ViewInputOrgName,
+    type InputAccessDtoInterface,
+    type InputAddressDtoInterface,
+    type InputOrgNameDtoInterface,
+    type SelectOptionStringDtoInterface
+} from 'seijishikin-jp-normalize_common-tool';
 import { computed, ref, toRaw, watch, type ComputedRef, type Ref } from 'vue';
-import { ShuushiDocV5KatsudouKuikiConstants, ShuushiDocV5KokkaiGiinShubestuConstants, ShuushiDocV5KoushokuKbn, ShuushiDocV5ShikinKanridantaiUmuConstants } from 'seijishikin-jp-normalize';
+import {
+    ShuushiDocV5KatsudouKuikiConstants,
+    ShuushiDocV5ShikinKanridantaiUmuConstants
+} from 'seijishikin-jp-normalize';
 import { SeijidantaiMasterEntity, type SeijidantaiMasterEntityInterface } from '../../../../entity/seijidantaiMasterEntity';
 import InputSekininsha from '../../../establish/InputSekininsha.vue';
 import InputTantousha from '../../../establish/InputTantousha.vue';
-import { InputSekininshaDto, type InputSekininshaDtoInterface } from '../../../../dto/establish/inputSekininshaDto.ts';
-import { InputTantoushaDto, type InputTantoushaDtoInterface } from '../../../../dto/establish/inputTantoushaDto.ts';
-import inputSelectDisplayBold from '../../../establish/inputSelectDisplayBold.ts';
+import { InputSekininshaDto, type InputSekininshaDtoInterface } from '../../../../dto/establish/inputSekininshaDto';
+import { InputTantoushaDto, type InputTantoushaDtoInterface } from '../../../../dto/establish/inputTantoushaDto';
+import inputSelectDisplayBold from '../../../establish/inputSelectDisplayBold';
 import SelectPoliticalOrgnizationKbn from '../../../establish/SelectPoliticalOrgnizationKbn.vue';
-import type { SelectSeijidantaiKbnDtoInterface } from '../../../../dto/establish/selectSeijidantaiKbnDto.ts';
-import InputMultiplePeriod from '../../../establish/InputMultiplePeriod.vue';
-import type { DatePeriodDtoInterface } from '../../../../dto/establish/datePeriodDto.ts';
-import getWareki from '../../../../utils/getWareki.ts';
-import getWarekiLong from '../../../../utils/getWarekiLong.ts';
-import InputArticle from '../../../establish/InputArticle.vue';
-import type { ArticleBodyDtoInterface } from '../../../../dto/establish/articleBodyDto.ts';
+import type { SelectSeijidantaiKbnDtoInterface } from '../../../../dto/establish/selectSeijidantaiKbnDto';
+import applySelectSeijidantaiKbn from './applySelectSeijidantaiKbn';
+import EditYoushiki01DietAndFunds from './EditYoushiki01DietAndFunds.vue';
+import EditYoushiki01Kiyaku from './EditYoushiki01Kiyaku.vue';
 
-//emits
+// props,emits
+const props = defineProps<{ editEntity: SeijidantaiMasterEntityInterface }>();
 const emits = defineEmits(["sendCancelSeijidantaiMasterEntity", "sendSeijidantaiMasterEntityInterface"]);
 
 // よく使う定数
 const BLANK: string = "";
-const INIT_NUMBER: number = 0;
 const INIT_BOOLEAN: boolean = false;
-// const SERVER_STATUS_OK: number = 200;
-// const SERVER_STATUS_ERROR: number = 400;
-// const SEARCH_LIMIT: number = 20;
-// メッセージ表示定数
-// const INQUIRE_FLG: boolean = false;
-// const ERR_MESS_ONLY: boolean = true;
-const MESS_PAGE_NAME: string = "フロア郵便番号追加";
+const MESS_PAGE_NAME: string = "政治団体新規設立";
 const INIT_CALLER: string = "no branch";
 const infoLevel: Ref<number> = ref(MessageConstants.LEVEL_NONE);
 const messageType: Ref<number> = ref(MessageConstants.VIEW_NONE);
 const caller: Ref<string> = ref(INIT_CALLER);
 const message: Ref<string> = ref(BLANK);
 
-// Paging
-// const pageNumber: Ref<number> = ref(INIT_NUMBER);
-// const allCount: Ref<number> = ref(INIT_NUMBER);
-// const limit: Ref<number> = ref(SEARCH_LIMIT);
-
-
-
-// Q1.政党要件を満たす政党である
-const cntParty: string = "1";
-// Q2.(各議員でなく、政党への唯一の資金提供窓口である)政治資金団体である
-const cntPartyManageFunds: string = "2";
-// Q3.政党要件を満たす政党の支部である
-const cntPartyBranch: string = "3";
-// Q4.代表者は国会議員の現職である
-const cntCountryParliament: string = "4";
-// Q5.国会議員の現職または候補者を後援または推薦している
-const cntCountryParliamentSupport: string = "5";
-// Q6.代表者は地方の首長または地方議会議員の現職である
-const cntLocalityParliament: string = "6";
-// Q7.地方の首長または地方議会議員の現職または候補者を後援または推薦している
-const cntLocalityParliamentSupport: string = "7";
-// Q8.パーティの収益(の一部)が政治活動に使われ、かつ収入が10,000,000円である団体である
-const cntSpecialPartyOrgnization: string = "8";
-// Q9.議員の後援・推薦はしていないが、政治的主張活動を継続的に行っている
-const cntPurposeOrganization: string = "9";
-// Q10.政治団体の支部である
-const cntOrganizationBranch: string = "10";
-
 // 編集Dto
 const editEntity: Ref<SeijidantaiMasterEntityInterface> = ref(new SeijidantaiMasterEntity());
 
+// 新規か編集かは政治団体関連者コードが存在するかどうかで決める
+const isNewEstablish: ComputedRef<boolean> = computed(() => BLANK === editEntity.value.seijidantaiKanrenshaCode);
+
 // 団体属性
 const orgNameDto: Ref<InputOrgNameDtoInterface> = ref(new InputOrgNameDto());
-const orgAddressDto: Ref<InputAddressDtoInterface> = ref(new InputAddressDto())
-const orgAccessDto: Ref<InputAccessDtoInterface> = ref(new InputAccessDto())
+const orgAddressDto: Ref<InputAddressDtoInterface> = ref(new InputAddressDto());
+const orgAccessDto: Ref<InputAccessDtoInterface> = ref(new InputAccessDto());
 
 // 組織員属性
 const sekininshaDtoDaihyousha: Ref<InputSekininshaDtoInterface> = ref(new InputSekininshaDto());
@@ -80,31 +64,163 @@ const sekininshaDtoJimuTantousha1: Ref<InputSekininshaDtoInterface> = ref(new In
 const tantoushaDto2: Ref<InputTantoushaDtoInterface> = ref(new InputTantoushaDto());
 const tantoushaDto3: Ref<InputTantoushaDtoInterface> = ref(new InputTantoushaDto());
 
-watch(editEntity.value, () => {
-    emits("sendSeijidantaiMasterEntityInterface", editEntity.value);
-});
+let isInternalUpdating = false;
+
+// 国会議員団体用
+const isKokkaiGiinDantai1Kou: Ref<boolean> = ref(false);
+const isKokkaiGiinDantai2Kou: Ref<boolean> = ref(false);
+
+// 政治団体の目的編集フラグ
+const disablePurposeEdit: Ref<boolean> = ref(true);
+
+function reflectPropsToState(source: SeijidantaiMasterEntityInterface) {
+    if (!source) {
+        return;
+    }
+    isInternalUpdating = true;
+
+    // editEntityにプロパティを反映
+    Object.assign(editEntity.value, structuredClone(toRaw(source)));
+
+    // 団体属性
+    orgNameDto.value.orgName = source.dantaiName01 || BLANK;
+    orgNameDto.value.orgNameKana = source.dantaiNameKana || BLANK;
+    orgAddressDto.value.addressPostal = source.jimushoJusho || BLANK;
+    orgAddressDto.value.addressBuilding = source.jimushoJushoTatemono || BLANK;
+
+    // 住所
+    orgAddressDto.value.postalcode1 = source.jimushoPostalcode1;
+    orgAddressDto.value.postalcode2 = source.jimushoPostalcode2;
+    orgAddressDto.value.addressAll = source.jimushoJusho + "　" + source.jimushoJushoTatemono;
+
+    // 連絡先
+    orgAccessDto.value.phon1 = source.jimushoPhon1;
+    orgAccessDto.value.phon2 = source.jimushoPhon2;
+    orgAccessDto.value.phon3 = source.jimushoPhon3;
+
+    // 代表者属性
+    sekininshaDtoDaihyousha.value.personKanrenshaCode = source.daihyoushaKanrenshaCode || BLANK;
+    sekininshaDtoDaihyousha.value.personNameLast = source.daihyoushaNameLast || BLANK;
+    sekininshaDtoDaihyousha.value.personNameFirst = source.daihyoushaNameFirst || BLANK;
+    sekininshaDtoDaihyousha.value.personNameLastKana = source.daihyoushaNameLastKana || BLANK;
+    sekininshaDtoDaihyousha.value.personNameFirstKana = source.daihyoushaNameFirstKana || BLANK;
+    sekininshaDtoDaihyousha.value.personJuusho = source.daihyoushaJuusho || BLANK;
+    sekininshaDtoDaihyousha.value.personJuushoTatemono = source.daihyoushaJuushoTatemono || BLANK;
+    sekininshaDtoDaihyousha.value.personPostalcode = source.daihyoushaPostalcode || BLANK;
+    sekininshaDtoDaihyousha.value.personTelephon = source.daihyoushaTelephon || BLANK;
+    sekininshaDtoDaihyousha.value.seinengappi = source.daihyoushaSeinengappi || BLANK;
+    sekininshaDtoDaihyousha.value.seinengappiValueString = source.daihyoushaSeinengappiValueString || BLANK;
+    sekininshaDtoDaihyousha.value.appointmentDate = source.daihyoushaAppointmentDate || BLANK;
+    sekininshaDtoDaihyousha.value.appointmentDateValueString = source.daihyoushaAppointmentDateValueString || BLANK;
+
+    // 会計責任者属性
+    sekininshaDtoKaikeiSekininsha.value.personKanrenshaCode = source.kaikeiSekinnshaKanrenshaCode || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personNameLast = source.kaikeiSekinnshaNameLast || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personNameFirst = source.kaikeiSekinnshaNameFirst || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personNameLastKana = source.kaikeiSekinnshaNameLastKana || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personNameFirstKana = source.kaikeiSekinnshaNameFirstKana || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personJuusho = source.kaikeiSekinnshaJuusho || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personJuushoTatemono = source.kaikeiSekinnshaJuushoTatemono || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personPostalcode = source.kaikeiSekinnshaPostalcode || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.personTelephon = source.kaikeiSekinnshaTelephon || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.seinengappi = source.kaikeiSekinnshaSeinengappi || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.seinengappiValueString = source.kaikeiSekinnshaSeinengappiValueString || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.appointmentDate = source.kaikeiSekinnshaAppointmentDate || BLANK;
+    sekininshaDtoKaikeiSekininsha.value.appointmentDateValueString = source.kaikeiSekinnshaAppointmentDateValueString || BLANK;
+
+    // 事務担当者1属性
+    sekininshaDtoJimuTantousha1.value.personKanrenshaCode = source.jimuTantousha1KanrenshaCode || BLANK;
+    sekininshaDtoJimuTantousha1.value.personNameLast = source.jimuTantousha1NameLast || BLANK;
+    sekininshaDtoJimuTantousha1.value.personNameFirst = source.jimuTantousha1NameFirst || BLANK;
+    sekininshaDtoJimuTantousha1.value.personNameLastKana = source.jimuTantousha1NameLastKana || BLANK;
+    sekininshaDtoJimuTantousha1.value.personNameFirstKana = source.jimuTantousha1NameFirstKana || BLANK;
+    sekininshaDtoJimuTantousha1.value.personJuusho = source.jimuTantousha1Juusho || BLANK;
+    sekininshaDtoJimuTantousha1.value.personJuushoTatemono = source.jimuTantousha1JuushoTatemono || BLANK;
+    sekininshaDtoJimuTantousha1.value.personPostalcode = source.jimuTantousha1Postalcode || BLANK;
+    sekininshaDtoJimuTantousha1.value.personTelephon = source.jimuTantousha1Telephon || BLANK;
+    sekininshaDtoJimuTantousha1.value.seinengappi = source.jimuTantousha1Seinengappi || BLANK;
+    sekininshaDtoJimuTantousha1.value.seinengappiValueString = source.jimuTantousha1SeinengappiValueString || BLANK;
+    sekininshaDtoJimuTantousha1.value.appointmentDate = source.jimuTantousha1AppointmentDate || BLANK;
+    sekininshaDtoJimuTantousha1.value.appointmentDateValueString = source.jimuTantousha1AppointmentDateValueString || BLANK;
+
+    // 事務担当者2属性
+    tantoushaDto2.value.personKanrenshaCode = source.jimuTantousha2KanrenshaCode || BLANK;
+    tantoushaDto2.value.personNameLast = source.jimuTantousha2NameLast || BLANK;
+    tantoushaDto2.value.personNameFirst = source.jimuTantousha2NameFirst || BLANK;
+    if (source.jimuTantousha2Tel) {
+        const parts = source.jimuTantousha2Tel.split("-");
+        tantoushaDto2.value.phon1 = parts[0] || BLANK;
+        tantoushaDto2.value.phon2 = parts[1] || BLANK;
+        tantoushaDto2.value.phon3 = parts[2] || BLANK;
+    } else {
+        tantoushaDto2.value.phon1 = BLANK;
+        tantoushaDto2.value.phon2 = BLANK;
+        tantoushaDto2.value.phon3 = BLANK;
+    }
+
+    // 事務担当者3属性
+    tantoushaDto3.value.personKanrenshaCode = source.jimuTantousha3KanrenshaCode || BLANK;
+    tantoushaDto3.value.personNameLast = source.jimuTantousha3NameLast || BLANK;
+    tantoushaDto3.value.personNameFirst = source.jimuTantousha3NameFirst || BLANK;
+    if (source.jimuTantousha3Tel) {
+        const parts = source.jimuTantousha3Tel.split("-");
+        tantoushaDto3.value.phon1 = parts[0] || BLANK;
+        tantoushaDto3.value.phon2 = parts[1] || BLANK;
+        tantoushaDto3.value.phon3 = parts[2] || BLANK;
+    } else {
+        tantoushaDto3.value.phon1 = BLANK;
+        tantoushaDto3.value.phon2 = BLANK;
+        tantoushaDto3.value.phon3 = BLANK;
+    }
+
+    // 国会議員団体フラグ
+    isKokkaiGiinDantai1Kou.value = (source.kokkaiGiinDantaiKbn === 1 || source.kokkaiGiinDantaiKbn === 3);
+    isKokkaiGiinDantai2Kou.value = (source.kokkaiGiinDantaiKbn === 2 || source.kokkaiGiinDantaiKbn === 3);
+
+    // 目的編集フラグ
+    if (source.dantaiPurpose) {
+        disablePurposeEdit.value = false;
+    }
+
+    isInternalUpdating = false;
+}
+
+watch(
+    () => props.editEntity,
+    (newVal) => {
+        if (newVal) {
+            reflectPropsToState(newVal);
+        }
+    },
+    { immediate: true, deep: true }
+);
+
+watch(editEntity, () => {
+    if (isInternalUpdating) return;
+    emits("sendSeijidantaiMasterEntityInterface", editEntity.value, orgNameDto.value, orgAddressDto.value, orgAccessDto.value);
+}, { deep: true });
 
 // 団体属性
-watch(orgNameDto.value, () => {
+watch(orgNameDto, () => {
+    if (isInternalUpdating) return;
     editEntity.value.dantaiName01 = orgNameDto.value.orgName;
     editEntity.value.dantaiNameKana = orgNameDto.value.orgNameKana;
-    // TODO あとでMockデータを削除する
-    orgAddressDto.value.addressPostal = "和歌山県架空市山麓町";
-    orgAddressDto.value.addressBuilding = "三角ビル109";
-});
-watch(orgAddressDto.value, () => {
+}, { deep: true });
+watch(orgAddressDto, () => {
+    if (isInternalUpdating) return;
     editEntity.value.jimushoJusho = orgAddressDto.value.addressPostal + orgAddressDto.value.addressBlock;
     editEntity.value.jimushoJushoTatemono = orgAddressDto.value.addressBuilding;
-    // 郵便番号
-    // editEntity.value.posjimushoposJushoTatemono = orgAddressDto.value.orgName;
-});
-watch(orgAccessDto.value, () => {
+}, { deep: true });
+watch(orgAccessDto, () => {
     // 電話番号
-    // editEntity.value.posjimushoposJushoTatemono = orgAddressDto.value.orgName;
-});
+    editEntity.value.jimushoPhon1 = orgAccessDto.value.phon1;
+    editEntity.value.jimushoPhon2 = orgAccessDto.value.phon2;
+    editEntity.value.jimushoPhon3 = orgAccessDto.value.phon3;
+}, { deep: true });
 
 // 組織員属性
-watch(sekininshaDtoDaihyousha.value, () => {
+watch(sekininshaDtoDaihyousha, () => {
+    if (isInternalUpdating) return;
     editEntity.value.daihyoushaNameLastKana = sekininshaDtoDaihyousha.value.personNameLastKana;
     editEntity.value.daihyoushaNameFirstKana = sekininshaDtoDaihyousha.value.personNameFirstKana;
     editEntity.value.daihyoushaNameLast = sekininshaDtoDaihyousha.value.personNameLast;
@@ -117,57 +233,59 @@ watch(sekininshaDtoDaihyousha.value, () => {
     editEntity.value.daihyoushaSeinengappiValueString = sekininshaDtoDaihyousha.value.seinengappiValueString;
     editEntity.value.daihyoushaAppointmentDate = sekininshaDtoDaihyousha.value.appointmentDate;
     editEntity.value.daihyoushaAppointmentDateValueString = sekininshaDtoDaihyousha.value.appointmentDateValueString;
-});
-watch(sekininshaDtoKaikeiSekininsha.value, () => {
-    editEntity.value.kaikeiSekinnshaNameLastKana = sekininshaDtoDaihyousha.value.personNameLastKana;
-    editEntity.value.kaikeiSekinnshaNameFirstKana = sekininshaDtoDaihyousha.value.personNameFirstKana;
-    editEntity.value.kaikeiSekinnshaNameLast = sekininshaDtoDaihyousha.value.personNameLast;
-    editEntity.value.kaikeiSekinnshaNameFirst = sekininshaDtoDaihyousha.value.personNameFirst;
-    editEntity.value.kaikeiSekinnshaJuusho = sekininshaDtoDaihyousha.value.personJuusho;
-    editEntity.value.kaikeiSekinnshaJuushoTatemono = sekininshaDtoDaihyousha.value.personJuushoTatemono;
-    editEntity.value.kaikeiSekinnshaPostalcode = sekininshaDtoDaihyousha.value.personPostalcode;
-    editEntity.value.kaikeiSekinnshaTelephon = sekininshaDtoDaihyousha.value.personTelephon;
-    editEntity.value.kaikeiSekinnshaSeinengappi = sekininshaDtoDaihyousha.value.seinengappi;
-    editEntity.value.kaikeiSekinnshaSeinengappiValueString = sekininshaDtoDaihyousha.value.seinengappiValueString;
-    editEntity.value.kaikeiSekinnshaAppointmentDate = sekininshaDtoDaihyousha.value.appointmentDate;
-    editEntity.value.kaikeiSekinnshaAppointmentDateValueString = sekininshaDtoDaihyousha.value.appointmentDateValueString;
-});
-watch(sekininshaDtoJimuTantousha1.value, () => {
-    editEntity.value.jimuTantousha1NameLastKana = sekininshaDtoDaihyousha.value.personNameLastKana;
-    editEntity.value.jimuTantousha1NameFirstKana = sekininshaDtoDaihyousha.value.personNameFirstKana;
-    editEntity.value.jimuTantousha1NameLast = sekininshaDtoDaihyousha.value.personNameLast;
-    editEntity.value.jimuTantousha1NameFirst = sekininshaDtoDaihyousha.value.personNameFirst;
-    editEntity.value.jimuTantousha1Juusho = sekininshaDtoDaihyousha.value.personJuusho;
-    editEntity.value.jimuTantousha1JuushoTatemono = sekininshaDtoDaihyousha.value.personJuushoTatemono;
-    editEntity.value.jimuTantousha1Postalcode = sekininshaDtoDaihyousha.value.personPostalcode;
-    editEntity.value.jimuTantousha1Telephon = sekininshaDtoDaihyousha.value.personTelephon;
-    editEntity.value.jimuTantousha1Seinengappi = sekininshaDtoDaihyousha.value.seinengappi;
-    editEntity.value.jimuTantousha1SeinengappiValueString = sekininshaDtoDaihyousha.value.seinengappiValueString;
-    editEntity.value.jimuTantousha1AppointmentDate = sekininshaDtoDaihyousha.value.appointmentDate;
-    editEntity.value.jimuTantousha1AppointmentDateValueString = sekininshaDtoDaihyousha.value.appointmentDateValueString;
-});
+}, { deep: true });
+watch(sekininshaDtoKaikeiSekininsha, () => {
+    if (isInternalUpdating) return;
+    editEntity.value.kaikeiSekinnshaNameLastKana = sekininshaDtoKaikeiSekininsha.value.personNameLastKana;
+    editEntity.value.kaikeiSekinnshaNameFirstKana = sekininshaDtoKaikeiSekininsha.value.personNameFirstKana;
+    editEntity.value.kaikeiSekinnshaNameLast = sekininshaDtoKaikeiSekininsha.value.personNameLast;
+    editEntity.value.kaikeiSekinnshaNameFirst = sekininshaDtoKaikeiSekininsha.value.personNameFirst;
+    editEntity.value.kaikeiSekinnshaJuusho = sekininshaDtoKaikeiSekininsha.value.personJuusho;
+    editEntity.value.kaikeiSekinnshaJuushoTatemono = sekininshaDtoKaikeiSekininsha.value.personJuushoTatemono;
+    editEntity.value.kaikeiSekinnshaPostalcode = sekininshaDtoKaikeiSekininsha.value.personPostalcode;
+    editEntity.value.kaikeiSekinnshaTelephon = sekininshaDtoKaikeiSekininsha.value.personTelephon;
+    editEntity.value.kaikeiSekinnshaSeinengappi = sekininshaDtoKaikeiSekininsha.value.seinengappi;
+    editEntity.value.kaikeiSekinnshaSeinengappiValueString = sekininshaDtoKaikeiSekininsha.value.seinengappiValueString;
+    editEntity.value.kaikeiSekinnshaAppointmentDate = sekininshaDtoKaikeiSekininsha.value.appointmentDate;
+    editEntity.value.kaikeiSekinnshaAppointmentDateValueString = sekininshaDtoKaikeiSekininsha.value.appointmentDateValueString;
+}, { deep: true });
+watch(sekininshaDtoJimuTantousha1, () => {
+    if (isInternalUpdating) return;
+    editEntity.value.jimuTantousha1NameLastKana = sekininshaDtoJimuTantousha1.value.personNameLastKana;
+    editEntity.value.jimuTantousha1NameFirstKana = sekininshaDtoJimuTantousha1.value.personNameFirstKana;
+    editEntity.value.jimuTantousha1NameLast = sekininshaDtoJimuTantousha1.value.personNameLast;
+    editEntity.value.jimuTantousha1NameFirst = sekininshaDtoJimuTantousha1.value.personNameFirst;
+    editEntity.value.jimuTantousha1Juusho = sekininshaDtoJimuTantousha1.value.personJuusho;
+    editEntity.value.jimuTantousha1JuushoTatemono = sekininshaDtoJimuTantousha1.value.personJuushoTatemono;
+    editEntity.value.jimuTantousha1Postalcode = sekininshaDtoJimuTantousha1.value.personPostalcode;
+    editEntity.value.jimuTantousha1Telephon = sekininshaDtoJimuTantousha1.value.personTelephon;
+    editEntity.value.jimuTantousha1Seinengappi = sekininshaDtoJimuTantousha1.value.seinengappi;
+    editEntity.value.jimuTantousha1SeinengappiValueString = sekininshaDtoJimuTantousha1.value.seinengappiValueString;
+    editEntity.value.jimuTantousha1AppointmentDate = sekininshaDtoJimuTantousha1.value.appointmentDate;
+    editEntity.value.jimuTantousha1AppointmentDateValueString = sekininshaDtoJimuTantousha1.value.appointmentDateValueString;
+}, { deep: true });
 
-watch(tantoushaDto2.value, () => {
+watch(tantoushaDto2, () => {
+    if (isInternalUpdating) return;
     editEntity.value.jimuTantousha2NameLast = tantoushaDto2.value.personNameLast;
     editEntity.value.jimuTantousha2NameFirst = tantoushaDto2.value.personNameFirst;
     editEntity.value.jimuTantousha2Tel = tantoushaDto2.value.phon1 + "-" + tantoushaDto2.value.phon2 + "-" + tantoushaDto2.value.phon3;
-});
-watch(tantoushaDto3.value, () => {
+}, { deep: true });
+watch(tantoushaDto3, () => {
+    if (isInternalUpdating) return;
     editEntity.value.jimuTantousha3NameLast = tantoushaDto3.value.personNameLast;
     editEntity.value.jimuTantousha3NameFirst = tantoushaDto3.value.personNameFirst;
     editEntity.value.jimuTantousha3Tel = tantoushaDto3.value.phon1 + "-" + tantoushaDto3.value.phon2 + "-" + tantoushaDto3.value.phon3;
-});
+}, { deep: true });
 
 /** 一括入力未使用 */
-const isUseInput: Ref<boolean> = ref(true);
+const isUseInput: Ref<boolean> = ref(false);
 const isVisibleSeijidantaiKbn: Ref<boolean> = ref(false);
-
 
 /**
  * 政治団体区分指定コンポーネント表示
  */
 function onSelectSeijidantaiKbn() {
-
     // 団体区分によってはで団体代表者本人情報が必要
     if (BLANK === sekininshaDtoDaihyousha.value.personKanrenshaCode) {
         infoLevel.value = MessageConstants.LEVEL_WARNING;
@@ -183,657 +301,16 @@ function onSelectSeijidantaiKbn() {
  * 政治団体区分指定検索キャンセル
  */
 function recieveCancelSelectSeijidantaiKbn() {
-    //非表示
     isVisibleSeijidantaiKbn.value = false;
 }
 
 function recieveSelectSeijidantaiKbnInterface(sendDto: SelectSeijidantaiKbnDtoInterface) {
-
-    switch (sendDto.organizationKbn) {
-
-        // Q1.政党要件を満たす政党である
-        case cntParty:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SEITOU; // 政党
-            // 政党が国会議員が5人以上なので活動地域は2か所以上(総務省提出)
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-
-            // 政治資金規正法第19条の7第1項は国会議員個人に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 資金管理団体指定
-            // 政党登録申請時にそのとき下部団体は存在しない(後々下部団体を設立して、その時にありに変更する)
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true; // 編集させません
-            editEntity.value.dantaiPurpose = "法の基準を満たす政党としての政治活動";
-            break;
-
-        // Q2.(各議員でなく、政党への唯一の資金提供窓口である)政治資金団体である
-        case cntPartyManageFunds:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SEIJI_SHIKIN_DANTAI; // 政治資金団体
-            // 国会議員が5人以上なので活動地域は2か所以上(総務省提出)
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-
-            // 資金管理団体指定。個人議員に該当する項目なので該当なし
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-
-            // 政治資金規正法第19条の7第1項は国会議員個人に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true;// 編集させません
-            editEntity.value.dantaiPurpose = "政党の唯一の資金窓口である政治資金管理活動";
-            break;
-
-        // Q3.政党要件を満たす政党の支部である
-        case cntPartyBranch:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SEITOU_SHIBU; // 政党支部
-            // 政党が国会議員が5人以上なので活動地域は2か所以上(総務省提出)
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-
-            // 政治資金規正法第19条の7第1項は国会議員個人に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 資金管理団体指定。個人の該当はない
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true;// 編集させません
-            editEntity.value.dantaiPurpose = "政党支部としての政治活動";
-            break;
-
-        // Q4.代表者は国会議員の現職である
-        case cntCountryParliament:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SONOTA; // その他の政治団体
-            // 国会議員が代表者なので活動地域は2か所以上(総務省提出)
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF;
-
-            // 国会議員現職または候補者が代表者本人
-            editEntity.value.politician1Name1 = sendDto.politician1Name1;
-            editEntity.value.politician1Name2 = sendDto.politician1Name2;
-            editEntity.value.politician1NameKana = sendDto.politician1NameKana;
-            editEntity.value.politician1GiinShubetsu = sendDto.politician1GiinShubetsu;
-            editEntity.value.politician1GenshokuKouho = sendDto.politician1GenshokuKouho;
-            editEntity.value.politician1PrefCode = sendDto.politician1PrefCode;
-            editEntity.value.politician1PrefName = sendDto.politician1PrefName;
-            editEntity.value.politician1LocalGovCode = sendDto.politician1LocalGovCode;
-            editEntity.value.politician1LocalGovName = sendDto.politician1LocalGovName;
-            editEntity.value.politician1GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editEntity.value.politician1GiinShubetsu);
-            editEntity.value.politician1GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(editEntity.value.politician1GenshokuKouho);
-            kokkaigiinKoushoku1.value = editEntity.value.politician1GenshokuKouho;
-            kokkaigiinShubetsu1.value = editEntity.value.politician1GiinShubetsu;
-
-            editEntity.value.politician2Name1 = sendDto.politician2Name1;
-            editEntity.value.politician2Name2 = sendDto.politician2Name2;
-            editEntity.value.politician2NameKana = sendDto.politician2NameKana;
-            editEntity.value.politician2GiinShubetsu = sendDto.politician2GiinShubetsu;
-            editEntity.value.politician2GenshokuKouho = sendDto.politician2GenshokuKouho;
-            editEntity.value.politician2PrefCode = sendDto.politician2PrefCode;
-            editEntity.value.politician2PrefName = sendDto.politician2PrefName;
-            editEntity.value.politician2LocalGovCode = sendDto.politician2LocalGovCode;
-            editEntity.value.politician2LocalGovName = sendDto.politician2LocalGovName;
-            editEntity.value.politician2GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editEntity.value.politician2GiinShubetsu);
-            editEntity.value.politician2GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(editEntity.value.politician2GenshokuKouho);
-            kokkaigiinKoushoku2.value = editEntity.value.politician2GenshokuKouho;
-            kokkaigiinShubetsu2.value = editEntity.value.politician2GiinShubetsu;
-
-            editEntity.value.politician3Name1 = sendDto.politician3Name1;
-            editEntity.value.politician3Name2 = sendDto.politician3Name2;
-            editEntity.value.politician3NameKana = sendDto.politician3NameKana;
-            editEntity.value.politician3GiinShubetsu = sendDto.politician3GiinShubetsu;
-            editEntity.value.politician3GenshokuKouho = sendDto.politician3GenshokuKouho;
-            editEntity.value.politician3PrefCode = sendDto.politician3PrefCode;
-            editEntity.value.politician3PrefName = sendDto.politician3PrefName;
-            editEntity.value.politician3LocalGovCode = sendDto.politician3LocalGovCode;
-            editEntity.value.politician3LocalGovName = sendDto.politician3LocalGovName;
-            editEntity.value.politician3GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editEntity.value.politician3GiinShubetsu);
-            editEntity.value.politician3GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(editEntity.value.politician3GenshokuKouho);
-            kokkaigiinKoushoku3.value = editEntity.value.politician3GenshokuKouho;
-            kokkaigiinShubetsu3.value = editEntity.value.politician3GiinShubetsu;
-
-            // 県に相当する部分は選択されている
-            editEntity.value.prefCode = sendDto.politician1PrefCode;
-            editEntity.value.prefName = sendDto.politician1PrefName;
-            // editEntity.value.localGovCode = sendDto.localGovCode;
-            // editEntity.value.localGovName = sendDto.localGovName;
-
-            // 政治資金規正法第19条の7第1項は代表者本人が現職または候補者の場合はその1団体
-            editEntity.value.kokkaiGiinDantaiKbn = 1;
-
-            // TODO 議員名が手入力修正されていた場合、姓名ふりがなの入力を受け付ける必要がある
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true;// 編集させません
-            editEntity.value.dantaiPurpose = "代表者" + sendDto.politician1Name1 + "　" + sendDto.politician1Name2 + "の政治活動";
-
-            //資金管理団体指定のある時だけ入力窓を埋める
-            if (sendDto.isFundsManageOrg) {
-                editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.ARI;
-                editEntity.value.shikinDaihyouName1 = editEntity.value.daihyoushaNameLast;
-                editEntity.value.shikinDaihyouName2 = editEntity.value.daihyoushaNameFirst;
-                editEntity.value.koushokuName = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(sendDto.politician1GiinShubetsu) + "議員";
-                editEntity.value.koushokuGenKouho = ShuushiDocV5KoushokuKbn.getLabel(sendDto.politician1GenshokuKouho);
-                editEntity.value.dantaiPurpose = sendDto.politician1Name1 + "　" + sendDto.politician1Name2 + "が唯一保持する資金管理団体としての活動";
-            } else {
-                editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-                editEntity.value.shikinDaihyouName1 = BLANK;
-                editEntity.value.shikinDaihyouName2 = BLANK;
-                editEntity.value.koushokuName = BLANK;
-                editEntity.value.koushokuGenKouho = BLANK;
-            }
-
-            break;
-
-        // Q5.国会議員の現職または候補者を後援または推薦している
-        case cntCountryParliamentSupport:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SONOTA; // その他の政治団体
-
-            // 国会議員自身でないため同一地域
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.DOUITSU;
-
-            // 国会議員を推薦・支援しているので選択された議員(関連者個人)を指定する
-            editEntity.value.politician1Name1 = sendDto.politician1Name1;
-            editEntity.value.politician1Name2 = sendDto.politician1Name2;
-            editEntity.value.politician1NameKana = sendDto.politician1NameKana;
-            editEntity.value.politician1GiinShubetsu = sendDto.politician1GiinShubetsu;
-            editEntity.value.politician1GenshokuKouho = sendDto.politician1GenshokuKouho;
-            editEntity.value.politician1PrefCode = sendDto.politician1PrefCode;
-            editEntity.value.politician1PrefName = sendDto.politician1PrefName;
-            editEntity.value.politician1LocalGovCode = sendDto.politician1LocalGovCode;
-            editEntity.value.politician1LocalGovName = sendDto.politician1LocalGovName;
-            editEntity.value.politician1GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editEntity.value.politician1GiinShubetsu);
-            editEntity.value.politician1GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(editEntity.value.politician1GenshokuKouho);
-            kokkaigiinKoushoku1.value = editEntity.value.politician1GenshokuKouho;
-            kokkaigiinShubetsu1.value = editEntity.value.politician1GiinShubetsu;
-
-            editEntity.value.politician2Name1 = sendDto.politician2Name1;
-            editEntity.value.politician2Name2 = sendDto.politician2Name2;
-            editEntity.value.politician2NameKana = sendDto.politician2NameKana;
-            editEntity.value.politician2GiinShubetsu = sendDto.politician2GiinShubetsu;
-            editEntity.value.politician2GenshokuKouho = sendDto.politician2GenshokuKouho;
-            editEntity.value.politician2PrefCode = sendDto.politician2PrefCode;
-            editEntity.value.politician2PrefName = sendDto.politician2PrefName;
-            editEntity.value.politician2LocalGovCode = sendDto.politician2LocalGovCode;
-            editEntity.value.politician2LocalGovName = sendDto.politician2LocalGovName;
-            editEntity.value.politician2GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editEntity.value.politician2GiinShubetsu);
-            editEntity.value.politician2GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(editEntity.value.politician2GenshokuKouho);
-            kokkaigiinKoushoku2.value = editEntity.value.politician2GenshokuKouho;
-            kokkaigiinShubetsu2.value = editEntity.value.politician2GiinShubetsu;
-
-            editEntity.value.politician3Name1 = sendDto.politician3Name1;
-            editEntity.value.politician3Name2 = sendDto.politician3Name2;
-            editEntity.value.politician3NameKana = sendDto.politician3NameKana;
-            editEntity.value.politician3GiinShubetsu = sendDto.politician3GiinShubetsu;
-            editEntity.value.politician3GenshokuKouho = sendDto.politician3GenshokuKouho;
-            editEntity.value.politician3PrefCode = sendDto.politician3PrefCode;
-            editEntity.value.politician3PrefName = sendDto.politician3PrefName;
-            editEntity.value.politician3LocalGovCode = sendDto.politician3LocalGovCode;
-            editEntity.value.politician3LocalGovName = sendDto.politician3LocalGovName;
-            editEntity.value.politician3GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editEntity.value.politician3GiinShubetsu);
-            editEntity.value.politician3GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(editEntity.value.politician3GenshokuKouho);
-            kokkaigiinKoushoku3.value = editEntity.value.politician3GenshokuKouho;
-            kokkaigiinShubetsu3.value = editEntity.value.politician3GiinShubetsu;
-
-            // 県に相当する部分は選択されている
-            editEntity.value.prefCode = sendDto.politician1PrefCode;
-            editEntity.value.prefName = sendDto.politician1PrefName;
-            // editEntity.value.localGovCode = sendDto.localGovCode;
-            // editEntity.value.localGovName = sendDto.localGovName;
-
-            // 政治資金規正法第19条の7第1項は代表者本人が現職または候補者の場合はその2団体
-            editEntity.value.kokkaiGiinDantaiKbn = 2;
-
-            // 資金管理団体指定
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-            editEntity.value.koushokuGenKouho = BLANK;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true; // 編集させません
-            editEntity.value.dantaiPurpose = sendDto.politician1Name1 + "　" + sendDto.politician1Name2 + "を推薦・後援する政治活動";
-
-            break;
-
-        // Q5.代表者は地方の首長または地方議会議員の現職である
-        case cntLocalityParliament:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SONOTA; // その他の政治団体
-            // 国会議員自身でないため同一地域
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.DOUITSU;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-
-
-            // 政治資金規正法第19条の7第1項は国会議員個人に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 指定された地方自治体議会部分は選択されている
-            editEntity.value.prefCode = sendDto.politician1PrefCode;
-            editEntity.value.prefName = sendDto.politician1PrefName;
-            editEntity.value.localGovCode = sendDto.politician1LocalGovCode;
-            editEntity.value.localGovName = sendDto.politician1LocalGovName;
-
-            const allName7 = editEntity.value.daihyoushaNameLast + "　" + editEntity.value.daihyoushaNameFirst;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true;// 編集させません
-            editEntity.value.dantaiPurpose = allName7 + "の政治活動";
-
-            // 選択があれば資金管理団体の指定
-            if (sendDto.isFundsManageOrg) {
-                editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.ARI;
-                editEntity.value.shikinDaihyouName1 = editEntity.value.daihyoushaNameLast;
-                editEntity.value.shikinDaihyouName2 = editEntity.value.daihyoushaNameFirst;
-                editEntity.value.koushokuName = sendDto.politician1PrefName + sendDto.politician1LocalGovName + "議員";
-                editEntity.value.koushokuGenKouho = ShuushiDocV5KoushokuKbn.getLabel(sendDto.politician1GenshokuKouho);
-                editEntity.value.dantaiPurpose = allName7 + "が唯一保持する資金管理団体としての活動";
-            } else {
-                editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-                editEntity.value.shikinDaihyouName1 = BLANK;
-                editEntity.value.shikinDaihyouName2 = BLANK;
-                editEntity.value.koushokuName = BLANK;
-                editEntity.value.koushokuGenKouho = BLANK;
-            }
-
-            break;
-
-        // Q6.地方の首長または地方議会議員の現職または候補者を後援または推薦している
-        case cntLocalityParliamentSupport:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SONOTA; // その他の政治団体
-            // 国会議員自身でないため同一地域
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.DOUITSU;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-
-            // 政治資金規正法第19条の7第1項は国会議員個人に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 指定された地方自治体議会部分は選択されている
-            editEntity.value.prefCode = sendDto.politician1PrefCode;
-            editEntity.value.prefName = sendDto.politician1PrefName;
-            editEntity.value.localGovCode = sendDto.politician1LocalGovCode;
-            editEntity.value.localGovName = sendDto.politician1LocalGovName;
-
-            // 資金管理団体指定。後援または推薦時には資金管理団体を設定できない
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-            editEntity.value.koushokuGenKouho = BLANK;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true;// 編集させません
-            editEntity.value.dantaiPurpose = sendDto.politician1Name1 + "　" + sendDto.politician1Name2 + "を推薦・後援する政治活動";
-
-            break;
-
-        // Q8.パーティの収益(の一部)が政治活動に使われ、かつ収入が10,000,000円である団体である
-        case cntSpecialPartyOrgnization:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.DANTAI_18JOU_2KOU; // 18条の2第1項団体
-            // 国会議員自身でないため同一地域
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.DOUITSU;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-
-            // 政治資金規正法第19条の7第1項は国会議員に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 資金管理団体指定
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true;// 編集させません
-            editEntity.value.dantaiPurpose = "政治活動に寄付を行っているかつ収支が法律の規定以上に大きいパーティの開催";
-
-            break;
-
-        // Q9.議員の後援・推薦はしていないが、政治的主張活動を継続的に行っている
-        case cntPurposeOrganization:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SONOTA; // その他の政治団体
-            // 政治的主張だけなので地域は同一でよい
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.DOUITSU;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-
-            // 政治資金規正法第19条の7第1項は国会議員に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 資金管理団体指定
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = false;
-            editEntity.value.dantaiPurpose = ""; // 初期化
-
-            break;
-
-        // Q10.政治団体の支部である
-        case cntOrganizationBranch:
-            editEntity.value.dantaiKbn = SeijidantaiDantaiKbnConstants.SONOTA_SHIBU; // その他の政治団体の支部
-            // 政治的主張だけなので地域は同一でよい
-            editEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.DOUITSU;
-
-            // 国会議員個人でないので該当しない項目は空
-            editEntity.value.politician1Name1 = BLANK;
-            editEntity.value.politician1Name2 = BLANK;
-            editEntity.value.politician1NameKana = BLANK;
-            editEntity.value.politician1GiinShubetsu = 0;
-            editEntity.value.politician1GenshokuKouho = 0;
-            editEntity.value.politician1PrefCode = BLANK;
-            editEntity.value.politician1PrefName = BLANK;
-            editEntity.value.politician1LocalGovCode = BLANK;
-            editEntity.value.politician1LocalGovName = BLANK;
-            editEntity.value.politician2Name1 = BLANK;
-            editEntity.value.politician2Name2 = BLANK;
-            editEntity.value.politician2NameKana = BLANK;
-            editEntity.value.politician2GiinShubetsu = 0;
-            editEntity.value.politician2GenshokuKouho = 0;
-            editEntity.value.politician2PrefCode = BLANK;
-            editEntity.value.politician2PrefName = BLANK;
-            editEntity.value.politician2LocalGovCode = BLANK;
-            editEntity.value.politician2LocalGovName = BLANK;
-            editEntity.value.politician3Name1 = BLANK;
-            editEntity.value.politician3Name2 = BLANK;
-            editEntity.value.politician3NameKana = BLANK;
-            editEntity.value.politician3GiinShubetsu = 0;
-            editEntity.value.politician3GenshokuKouho = 0;
-            editEntity.value.politician3PrefCode = BLANK;
-            editEntity.value.politician3PrefName = BLANK;
-            editEntity.value.politician3LocalGovCode = BLANK;
-            editEntity.value.politician3LocalGovName = BLANK;
-            // 政治資金規正法第19条の7第1項は国会議員に関する項目なので該当はない
-            editEntity.value.kokkaiGiinDantaiKbn = 0;
-
-            // 資金管理団体指定
-            editEntity.value.umuShikinKanrenDantai = ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI;
-            editEntity.value.koushokuName = BLANK;
-            editEntity.value.shikinDaihyouName1 = BLANK;
-            editEntity.value.shikinDaihyouName2 = BLANK;
-
-            // 政党の設立目的
-            disablePurposeEdit.value = true; //  編集させません
-            editEntity.value.dantaiPurpose = "政治団体支部としての政治活動";
-            break;
-    }
-
-    //非表示
+    const result = applySelectSeijidantaiKbn(editEntity.value, sendDto);
+    disablePurposeEdit.value = result.disablePurposeEdit;
     isVisibleSeijidantaiKbn.value = false;
 }
 
-
-//政治団体の目的編集フラグ
-const disablePurposeEdit: Ref<boolean> = ref(true);
-
-// 資金管理団体の現職候補者区分
-const shikinKoushoku: Ref<string> = ref(BLANK);
-function onKoushokuKbn() {
-    editEntity.value.koushokuGenKouho = shikinKoushoku.value;
-}
-// 資金管理団体の議員
-const shikinShubetsu: Ref<string> = ref(BLANK);
-function onGiinShubetsu() {
-    editEntity.value.koushokuName = shikinShubetsu.value;
-}
-
-//国会議員団体用 
-const isKokkaiGiinDantai1Kou: Ref<boolean> = ref(false);
-const isKokkaiGiinDantai2Kou: Ref<boolean> = ref(false);
-
-// 国会議員1現職候補者区分
-const kokkaigiinKoushoku1: Ref<number> = ref(INIT_NUMBER);
-function onKoushokuKbn1() {
-    editEntity.value.politician1GenshokuKouho = kokkaigiinShubetsu1.value;
-    editEntity.value.politician1GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(kokkaigiinShubetsu1.value);
-}
-// 国会議員1議員区分
-const kokkaigiinShubetsu1: Ref<number> = ref(INIT_NUMBER);
-function onGiinShubetsu1() {
-    editEntity.value.politician1GiinShubetsu = kokkaigiinKoushoku1.value;
-    editEntity.value.politician1GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(kokkaigiinKoushoku1.value);
-}
-
-
-// 国会議員2現職候補者区分
-const kokkaigiinKoushoku2: Ref<number> = ref(INIT_NUMBER);
-function onKoushokuKbn2() {
-    editEntity.value.politician2GenshokuKouho = kokkaigiinShubetsu2.value;
-    editEntity.value.politician2GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(kokkaigiinShubetsu2.value);
-}
-// 国会議員1議員区分
-const kokkaigiinShubetsu2: Ref<number> = ref(INIT_NUMBER);
-function onGiinShubetsu2() {
-    editEntity.value.politician2GiinShubetsu = kokkaigiinKoushoku2.value;
-    editEntity.value.politician2GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(kokkaigiinKoushoku2.value);
-}
-
-
-// 国会議員3現職候補者区分
-const kokkaigiinKoushoku3: Ref<number> = ref(INIT_NUMBER);
-function onKoushokuKbn3() {
-    editEntity.value.politician3GenshokuKouho = kokkaigiinShubetsu3.value;
-    editEntity.value.politician3GenshokuKouhoString = ShuushiDocV5KoushokuKbn.getLabel(kokkaigiinShubetsu3.value);
-}
-// 国会議員1議員区分
-const kokkaigiinShubetsu3: Ref<number> = ref(INIT_NUMBER);
-function onGiinShubetsu3() {
-    editEntity.value.politician3GiinShubetsu = kokkaigiinKoushoku3.value;
-    editEntity.value.politician3GiinShubetsuString = ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(kokkaigiinKoushoku3.value);
-}
-
 function recieveSubmit() {
-    // 非表示(呼び出し元は初期化)
     infoLevel.value = 0;
     messageType.value = 0;
     caller.value = INIT_CALLER;
@@ -841,7 +318,6 @@ function recieveSubmit() {
 
 function recieveSekininshaDaihyousha(dto: InputSekininshaDtoInterface) {
     sekininshaDtoDaihyousha.value = structuredClone(toRaw(dto));
-    // editEntity.value.daihyoushaKanrenshaCode =  sekininshaDtoDaihyousha.value.idpersonKanrenshaiCode;
     editEntity.value.daihyoushaKanrenshaCode = sekininshaDtoDaihyousha.value.personKanrenshaCode;
     editEntity.value.daihyoushaNameFirst = sekininshaDtoDaihyousha.value.personNameFirst;
     editEntity.value.daihyoushaNameFirstKana = sekininshaDtoDaihyousha.value.personNameFirstKana;
@@ -849,33 +325,47 @@ function recieveSekininshaDaihyousha(dto: InputSekininshaDtoInterface) {
     editEntity.value.daihyoushaNameLastKana = sekininshaDtoDaihyousha.value.personNameLastKana;
     editEntity.value.daihyoushaJuusho = sekininshaDtoDaihyousha.value.personJuusho;
     editEntity.value.daihyoushaJuushoTatemono = sekininshaDtoDaihyousha.value.personJuushoTatemono;
+    editEntity.value.daihyoushaPostalcode = sekininshaDtoDaihyousha.value.personPostalcode;
+    editEntity.value.daihyoushaTelephon = sekininshaDtoDaihyousha.value.personTelephon;
+    editEntity.value.daihyoushaSeinengappi = sekininshaDtoDaihyousha.value.seinengappi;
+    editEntity.value.daihyoushaSeinengappiValueString = sekininshaDtoDaihyousha.value.seinengappiValueString;
+    editEntity.value.daihyoushaAppointmentDate = sekininshaDtoDaihyousha.value.appointmentDate;
+    editEntity.value.daihyoushaAppointmentDateValueString = sekininshaDtoDaihyousha.value.appointmentDateValueString;
 }
-
 
 function recieveSekininshaKaikeiSekinsha(dto: InputSekininshaDtoInterface) {
     sekininshaDtoKaikeiSekininsha.value = structuredClone(toRaw(dto));
-    // editEntity.value.daihyoushaKanrenshaCode =  sekininshaDtoDaihyousha.value.idpersonKanrenshaiCode;
     editEntity.value.kaikeiSekinnshaKanrenshaCode = sekininshaDtoKaikeiSekininsha.value.personKanrenshaCode;
     editEntity.value.kaikeiSekinnshaNameFirst = sekininshaDtoKaikeiSekininsha.value.personNameFirst;
     editEntity.value.kaikeiSekinnshaNameFirstKana = sekininshaDtoKaikeiSekininsha.value.personNameFirstKana;
     editEntity.value.kaikeiSekinnshaNameLast = sekininshaDtoKaikeiSekininsha.value.personNameLast;
-    editEntity.value.kaikeiSekinnshaNameLastKana = sekininshaDtoDaihyousha.value.personNameLastKana;
+    editEntity.value.kaikeiSekinnshaNameLastKana = sekininshaDtoKaikeiSekininsha.value.personNameLastKana;
     editEntity.value.kaikeiSekinnshaJuusho = sekininshaDtoKaikeiSekininsha.value.personJuusho;
     editEntity.value.kaikeiSekinnshaJuushoTatemono = sekininshaDtoKaikeiSekininsha.value.personJuushoTatemono;
+    editEntity.value.kaikeiSekinnshaPostalcode = sekininshaDtoKaikeiSekininsha.value.personPostalcode;
+    editEntity.value.kaikeiSekinnshaTelephon = sekininshaDtoKaikeiSekininsha.value.personTelephon;
+    editEntity.value.kaikeiSekinnshaSeinengappi = sekininshaDtoKaikeiSekininsha.value.seinengappi;
+    editEntity.value.kaikeiSekinnshaSeinengappiValueString = sekininshaDtoKaikeiSekininsha.value.seinengappiValueString;
+    editEntity.value.kaikeiSekinnshaAppointmentDate = sekininshaDtoKaikeiSekininsha.value.appointmentDate;
+    editEntity.value.kaikeiSekinnshaAppointmentDateValueString = sekininshaDtoKaikeiSekininsha.value.appointmentDateValueString;
 }
 
 function recieveSekininshaJimuTantousha1(dto: InputSekininshaDtoInterface) {
     sekininshaDtoJimuTantousha1.value = structuredClone(toRaw(dto));
-    // editEntity.value.daihyoushaKanrenshaCode =  sekininshaDtoDaihyousha.value.idpersonKanrenshaiCode;
     editEntity.value.jimuTantousha1KanrenshaCode = sekininshaDtoJimuTantousha1.value.personKanrenshaCode;
-    editEntity.value.kaikeiSekinnshaNameFirst = sekininshaDtoJimuTantousha1.value.personNameFirst;
-    editEntity.value.kaikeiSekinnshaNameFirstKana = sekininshaDtoJimuTantousha1.value.personNameFirstKana;
-    editEntity.value.kaikeiSekinnshaNameLast = sekininshaDtoJimuTantousha1.value.personNameLast;
-    editEntity.value.kaikeiSekinnshaNameLastKana = sekininshaDtoJimuTantousha1.value.personNameLastKana;
-    editEntity.value.kaikeiSekinnshaJuusho = sekininshaDtoJimuTantousha1.value.personJuusho;
-    editEntity.value.kaikeiSekinnshaJuushoTatemono = sekininshaDtoJimuTantousha1.value.personJuushoTatemono;
+    editEntity.value.jimuTantousha1NameFirst = sekininshaDtoJimuTantousha1.value.personNameFirst;
+    editEntity.value.jimuTantousha1NameFirstKana = sekininshaDtoJimuTantousha1.value.personNameFirstKana;
+    editEntity.value.jimuTantousha1NameLast = sekininshaDtoJimuTantousha1.value.personNameLast;
+    editEntity.value.jimuTantousha1NameLastKana = sekininshaDtoJimuTantousha1.value.personNameLastKana;
+    editEntity.value.jimuTantousha1Juusho = sekininshaDtoJimuTantousha1.value.personJuusho;
+    editEntity.value.jimuTantousha1JuushoTatemono = sekininshaDtoJimuTantousha1.value.personJuushoTatemono;
+    editEntity.value.jimuTantousha1Postalcode = sekininshaDtoJimuTantousha1.value.personPostalcode;
+    editEntity.value.jimuTantousha1Telephon = sekininshaDtoJimuTantousha1.value.personTelephon;
+    editEntity.value.jimuTantousha1Seinengappi = sekininshaDtoJimuTantousha1.value.seinengappi;
+    editEntity.value.jimuTantousha1SeinengappiValueString = sekininshaDtoJimuTantousha1.value.seinengappiValueString;
+    editEntity.value.jimuTantousha1AppointmentDate = sekininshaDtoJimuTantousha1.value.appointmentDate;
+    editEntity.value.jimuTantousha1AppointmentDateValueString = sekininshaDtoJimuTantousha1.value.appointmentDateValueString;
 }
-
 
 function recieveTantousha2(dto: InputTantoushaDtoInterface) {
     tantoushaDto2.value = structuredClone(toRaw(dto));
@@ -883,7 +373,6 @@ function recieveTantousha2(dto: InputTantoushaDtoInterface) {
 function recieveTantousha3(dto: InputTantoushaDtoInterface) {
     tantoushaDto3.value = structuredClone(toRaw(dto));
 }
-
 
 function onChange19Jou7Kou() {
     editEntity.value.kokkaiGiinDantaiKbn = 0;
@@ -895,135 +384,33 @@ function onChange19Jou7Kou() {
     }
 }
 
-// 複数期間指定コンポーネント
-const isVisibleDatePeriod: Ref<boolean> = ref(INIT_BOOLEAN);
-const isPointShikinkanriDantai: Ref<boolean> = ref(INIT_BOOLEAN);
-
-
-
-
-function recieveCancelDatePeriod() {
-    // 非表示
-    isVisibleDatePeriod.value = false;
+function recievePrefCode(dto: SelectOptionStringDtoInterface) {
+    dto.value = "12";
+    dto.text = "千葉県";
+    editEntity.value.submissionPrefCode = dto.value;
+    editEntity.value.submissionPrefName = dto.text;
 }
 
-function recieveDateperiodInterface(listPeriod: DatePeriodDtoInterface[]) {
-    if (listPeriod.length > 0) {
-        if (isPointShikinkanriDantai.value) {
-            editEntity.value.kanriDantaiPeriodStart = listPeriod[0].dateStart;
-            editEntity.value.kanriDantaiPeriodEnd = listPeriod[0].dateEnd;
-
-            // 2回目以降の変更は略記する(そんなに頻繁に発生しないので、使うかどうかもわからない)
-            let periodText: string = BLANK;
-            for (let index = 1; index < listPeriod.length; index++) {
-                const dto: DatePeriodDtoInterface = listPeriod[index];
-                periodText = periodText + getWareki(dto.dateStart) + "～" + getWareki(dto.dateEnd) + "、"
-            }
-            if (BLANK !== periodText) {
-                periodText = periodText.substring(0, periodText.length - 1);
-            }
-            editEntity.value.kanriDantaiPeriodRest = periodText;
-
-        } else {
-            editEntity.value.giinDantantaiTokureiPeriodStart = listPeriod[0].dateStart;
-            editEntity.value.giinDantantaiTokureiPeriodEnd = listPeriod[0].dateEnd;
-
-            // 2回目以降の変更は略記する(そんなに頻繁に発生しないので、使うかどうかもわからない)
-            let periodText: string = BLANK;
-            for (let index = 1; index < listPeriod.length; index++) {
-                const dto: DatePeriodDtoInterface = listPeriod[index];
-                periodText = periodText + getWareki(dto.dateStart) + "～" + getWareki(dto.dateEnd) + "、"
-            }
-            if (BLANK !== periodText) {
-                periodText = periodText.substring(0, periodText.length - 1);
-            }
-            editEntity.value.giinDantantaiTokureiPeriodRest = periodText;
-        }
+let onceShibuAlert: boolean = INIT_BOOLEAN;
+function alertHasShibu() {
+    // 新規かつページ表示中1回のみ支部有無について警告する
+    if (!onceShibuAlert && isNewEstablish.value) {
+        message.value = "団体新規設立時には基本的には『有』になりません。(他既存団体を支部化する申請を同時にする場合など特殊な事情を除く)";
+        infoLevel.value = MessageConstants.LEVEL_WARNING;
+        messageType.value = MessageConstants.VIEW_OK;
+        onceShibuAlert = true;
     }
-
-    // 非表示
-    isVisibleDatePeriod.value = false;
 }
-
-function onShikinKanriDantaiPeriod() {
-    // 資金管理団体用の期間指定
-    isPointShikinkanriDantai.value = true;
-    // 表示
-    isVisibleDatePeriod.value = true;
-}
-
-function onKokkaiGiinDantaiPeriod() {
-    // 国会議員団体用の期間指定
-    isPointShikinkanriDantai.value = false;
-    // 表示
-    isVisibleDatePeriod.value = true;
-}
-
-const isVisibleArticle: Ref<boolean> = ref(INIT_BOOLEAN);
-const minJoubun: number = 11; // 団体規則テンプレート条最初の条数は11条から始まる
-
-function onInputArticle() {
-
-    // 表示
-    isVisibleArticle.value = true;
-}
-function recieveCancelKiyakuArticle() {
-
-    // 非表示
-    isVisibleArticle.value = false;
-}
-function recieveKiyakuArticleInterface(listArticle: ArticleBodyDtoInterface[]) {
-
-    let body = BLANK;
-    for (const dto of listArticle) {
-        body = body + dto.tohshiNo + "条：" + dto.bodyString + "\n";
-    }
-    editEntity.value.addArticleContent = body;
-
-    kiyakuJoubunNo.value = minJoubun + listArticle.length;
-
-    // 非表示
-    isVisibleArticle.value = false;
-}
-const kiyakuJoubunNo: Ref<number> = ref(minJoubun); // 何も条文追加のない場合の初期値
-
-
-const hasBusinessOrgPublish: Ref<boolean> = ref(INIT_BOOLEAN);
-const hasBusinessPubRelation: Ref<boolean> = ref(INIT_BOOLEAN);
-const hasBusinessHeldParty: Ref<boolean> = ref(INIT_BOOLEAN);
-const businessTextOther: Ref<string> = ref(BLANK);
-
-const businessTextKiyaku: ComputedRef<string> = computed(() => {
-    let body = BLANK;
-    if (hasBusinessOrgPublish.value) {
-        body = body + "機関誌発行事業";
-    }
-    if (hasBusinessPubRelation.value) {
-        body = body + (body === BLANK ? BLANK : "・") + "宣伝事業";
-    }
-    if (hasBusinessHeldParty.value) {
-        body = body + (body === BLANK ? BLANK : "・") + "政治資金パーティの開催";
-    }
-    if (BLANK !== businessTextOther.value && null !== businessTextOther.value && undefined !== businessTextOther.value) {
-        body = body + (body === BLANK ? BLANK : "・") + businessTextOther.value;
-    }
-
-    editEntity.value.businessTextKiyaku = body;
-
-    return body;
-});
-
-
 </script>
-<template>
 
+<template>
     <!-- 政治団体コード -->
     <div class="one-line">
         <div class="left-area">
             関連者政治団体コード
         </div>
         <div class="right-area">
-            <input type="text" :disabled="true">
+            <input type="text" :disabled="true" v-model="editEntity.seijidantaiKanrenshaCode">
         </div>
     </div>
 
@@ -1032,7 +419,7 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
             政治団体コード
         </div>
         <div class="right-area">
-            <input type="text">
+            <input type="text" v-model="editEntity.poliOrgNo">
         </div>
     </div>
 
@@ -1055,6 +442,7 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
     <!-- 政治団体連絡先入力 -->
     <ViewInputAccess :edit-dto="orgAccessDto"></ViewInputAccess>
 
+    <!-- 関連者 -->
     <h3>団体代表者</h3>
     <InputSekininsha :edit-dto="sekininshaDtoDaihyousha" @send-sekininsha-interface="recieveSekininshaDaihyousha">
     </InputSekininsha>
@@ -1075,24 +463,22 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
 
     <!-- 政治団体区分 -->
     <h3>政治団体区分</h3>
-
     <div class="one-line">
         <div class="left-area">
             一括入力補助
         </div>
         <div class="right-area">
             <button @click="onSelectSeijidantaiKbn">政治団体区分関係一括処理(推奨)</button> <input type="checkbox" class="left-space "
-                v-model="isUseInput">一括処理を使用しない<br>
+                v-model="isUseInput">一括処理以外の手動編集を有効にする<br>
         </div>
     </div>
 
-    <!-- 設立日 -->
     <div class="one-line">
         <div class="left-area">
             設立日
         </div>
         <div class="right-area">
-            <input type="date" v-model="editEntity.establishDateValueString">
+            <input type="date" v-model="editEntity.establishDateValueString" :disabled="!isNewEstablish">
         </div>
     </div>
 
@@ -1101,7 +487,8 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
             提出先
         </div>
         <div class="right-area">
-            <InputPref :lg-code="BLANK"></InputPref><span class="left-space">選挙管理員会</span>
+            <InputPref :lg-code="editEntity.submissionPrefCode" @send-pref-code="recievePrefCode"></InputPref><span
+                class="left-space">選挙管理員会</span>
         </div>
     </div>
 
@@ -1113,36 +500,36 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
             <div class="form-group-vertical">
                 <div>
                     <input type="radio" v-model="editEntity.dantaiKbn" :value=SeijidantaiDantaiKbnConstants.SEITOU
-                        :disabled="isUseInput"><span
+                        :disabled="!isUseInput"><span
                         :class="inputSelectDisplayBold(editEntity.dantaiKbn === SeijidantaiDantaiKbnConstants.SEITOU)">(政党要件を満たす){{
                             SeijidantaiDantaiKbnConstants.SEITOU_TEXT }}</span><br>
                     <input type="radio" v-model="editEntity.dantaiKbn"
-                        :value="SeijidantaiDantaiKbnConstants.SEITOU_SHIBU" :disabled="isUseInput"><span
+                        :value="SeijidantaiDantaiKbnConstants.SEITOU_SHIBU" :disabled="!isUseInput"><span
                         :class="inputSelectDisplayBold(editEntity.dantaiKbn === SeijidantaiDantaiKbnConstants.SEITOU_SHIBU)">{{
                             SeijidantaiDantaiKbnConstants.SEITOU_SHIBU_TEXT }}</span><br>
                     <input type="radio" v-model="editEntity.dantaiKbn"
-                        :value="SeijidantaiDantaiKbnConstants.SEIJI_SHIKIN_DANTAI" :disabled="isUseInput"><span
+                        :value="SeijidantaiDantaiKbnConstants.SEIJI_SHIKIN_DANTAI" :disabled="!isUseInput"><span
                         :class="inputSelectDisplayBold(editEntity.dantaiKbn === SeijidantaiDantaiKbnConstants.SEIJI_SHIKIN_DANTAI)">{{
                             SeijidantaiDantaiKbnConstants.SEIJI_SHIKIN_DANTAI_TEXT
                         }}</span><br>
                     <input type="radio" v-model="editEntity.dantaiKbn"
-                        :value="SeijidantaiDantaiKbnConstants.DANTAI_18JOU_2KOU" :disabled="isUseInput"><span
+                        :value="SeijidantaiDantaiKbnConstants.DANTAI_18JOU_2KOU" :disabled="!isUseInput"><span
                         :class="inputSelectDisplayBold(editEntity.dantaiKbn === SeijidantaiDantaiKbnConstants.DANTAI_18JOU_2KOU)">{{
                             SeijidantaiDantaiKbnConstants.DANTAI_18JOU_2KOU_TEXT }}</span><br>
                     <input type="radio" v-model="editEntity.dantaiKbn" :value="SeijidantaiDantaiKbnConstants.SONOTA"
-                        :disabled="isUseInput"><span
+                        :disabled="!isUseInput"><span
                         :class="inputSelectDisplayBold(editEntity.dantaiKbn === SeijidantaiDantaiKbnConstants.SONOTA)">{{
                             SeijidantaiDantaiKbnConstants.SONOTA_TEXT }}</span><br>
                     <input type="radio" v-model="editEntity.dantaiKbn"
-                        :value="SeijidantaiDantaiKbnConstants.SONOTA_SHIBU" :disabled="isUseInput"><span
-                        :class="inputSelectDisplayBold(editEntity.dantaiKbn === 'SeijidantaiDantaiKbnConstants.SONOTA_SHIBU')">{{
+                        :value="SeijidantaiDantaiKbnConstants.SONOTA_SHIBU" :disabled="!isUseInput"><span
+                        :class="inputSelectDisplayBold(editEntity.dantaiKbn === SeijidantaiDantaiKbnConstants.SONOTA_SHIBU)">{{
                             SeijidantaiDantaiKbnConstants.SONOTA_SHIBU_TEXT }}</span><br>
                 </div>
                 <div>
-                    <input type="checkbox" v-model="isKokkaiGiinDantai1Kou" :disabled="isUseInput"
+                    <input type="checkbox" v-model="isKokkaiGiinDantai1Kou" :disabled="!isUseInput"
                         @change="onChange19Jou7Kou"><span
                         :class="inputSelectDisplayBold(isKokkaiGiinDantai1Kou)">政治資金規正法第19条の7第1項第1号に係る国会議員関係政治団体</span><br>
-                    <input type="checkbox" v-model="isKokkaiGiinDantai2Kou" :disabled="isUseInput"
+                    <input type="checkbox" v-model="isKokkaiGiinDantai2Kou" :disabled="!isUseInput"
                         @change="onChange19Jou7Kou"><span
                         :class="inputSelectDisplayBold(isKokkaiGiinDantai2Kou)">政治資金規正法第19条の7第1項第2号に係る国会議員関係政治団体</span><br>
                 </div>
@@ -1156,10 +543,10 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
         </div>
         <div class="right-area">
             <input type="radio" v-model="editEntity.katsudouKuikiKbn"
-                :value="ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF" :disabled="isUseInput">{{
+                :value="ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF" :disabled="!isUseInput">{{
                     ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF_TEXT }}
             <input type="radio" v-model="editEntity.katsudouKuikiKbn"
-                :value="ShuushiDocV5KatsudouKuikiConstants.DOUITSU" :disabled="isUseInput">{{
+                :value="ShuushiDocV5KatsudouKuikiConstants.DOUITSU" :disabled="!isUseInput">{{
                     ShuushiDocV5KatsudouKuikiConstants.DOUITSU_TEXT }}
         </div>
     </div>
@@ -1170,412 +557,28 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
         </div>
         <div class="right-area">
             <input type="radio" v-model="editEntity.umuShikinKanrenDantai"
-                :value="ShuushiDocV5ShikinKanridantaiUmuConstants.ARI" :disabled="isUseInput">有 <span
+                :value="ShuushiDocV5ShikinKanridantaiUmuConstants.ARI" :disabled="!isUseInput">有 <span
                 class="left-space"><input type="radio" v-model="editEntity.umuShikinKanrenDantai"
-                    :value="ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI" :disabled="isUseInput">無</span>
-        </div>
-    </div>
-
-    <!-- 資金管理団体詳細表示は該当するときだけ -->
-    <div v-if="editEntity.umuShikinKanrenDantai">
-        <h3>資金管理団体詳細</h3>
-
-        <div class="one-line">
-            <div class="left-area">
-                議院名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.koushokuName" :disabled="isUseInput">
-                <select v-model="shikinShubetsu" :disabled="isUseInput" @change="onGiinShubetsu" class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN_TEXT">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN_TEXT">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN_TEXT
-                        }}</option>
-                    <option value="議会のある地方自治体名">議会のある地方自治体名</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                現職・候補者の別
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.koushokuGenKouho" disabled="true">
-                <select v-model="shikinKoushoku" :disabled="isUseInput" @change="onKoushokuKbn" class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT">{{ ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KoushokuKbn.KOUHOSHA_TEXT">{{ ShuushiDocV5KoushokuKbn.KOUHOSHA_TEXT
-                        }}</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                代表者の氏名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.shikinDaihyouName1" :disabled="isUseInput">
-                <input type="text" v-model="editEntity.shikinDaihyouName2" :disabled="isUseInput" class="left-space">
-            </div>
-        </div>
-
-
-        <div class="one-line">
-            <div class="left-area">
-                資金管理団体の<br>指定の期間
-            </div>
-            <div class="right-area">
-                <div class="form-group-vertical">
-                    <div>
-                        <input type="text" v-model="editEntity.kanriDantaiPeriodStart" disabled="true"><span
-                            class="left-space">から</span><input type="text" v-model="editEntity.kanriDantaiPeriodEnd"
-                            class="left-space" disabled="true"><span class="left-space">まで</span>
-                        <button @click="onShikinKanriDantaiPeriod" class="left-space">編集</button>
-                    </div>
-                    <div>
-                        その他の期間<br>
-                        <textarea class="max-input" v-model="editEntity.kanriDantaiPeriodRest"
-                            disabled="true"></textarea>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 第19条の7詳細表示は該当するときだけ -->
-    <div v-if="0 != editEntity.kokkaiGiinDantaiKbn">
-        <h3>第19条の7項団体の詳細</h3>
-
-        <div class="one-line">
-            <div class="left-area">
-                第19条の7項団体の<br>指定の期間
-            </div>
-            <div class="right-area">
-                <div class="form-group-vertical">
-                    <div>
-                        <input type="text" v-model="editEntity.giinDantantaiTokureiPeriodStart" disabled="true"><span
-                            class="left-space">から</span><input type="text"
-                            v-model="editEntity.giinDantantaiTokureiPeriodEnd" class="left-space" disabled="true"><span
-                            class="left-space">まで</span>
-                        <button @click="onKokkaiGiinDantaiPeriod" class="left-space">編集</button>
-                    </div>
-                    <div>
-                        その他の期間<br>
-                        <textarea class="max-input" v-model="editEntity.giinDantantaiTokureiPeriodRest"
-                            disabled="true"></textarea>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                一人目議院名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician1GiinShubetsuString" :disabled="isUseInput">
-                <select v-model="kokkaigiinKoushoku1" :disabled="isUseInput" @change="onGiinShubetsu1"
-                    class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN_TEXT
-                        }}</option>
-                    <option value="議会のある地方自治体名">議会のある地方自治体名</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                一人目現職・候補者の別
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician1GenshokuKouhoString" disabled="true">
-                <select v-model="kokkaigiinShubetsu1" :disabled="isUseInput" @change="onKoushokuKbn1"
-                    class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{ ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KoushokuKbn.KOUHOSHA">{{ ShuushiDocV5KoushokuKbn.KOUHOSHA_TEXT
-                        }}</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                一人目代表者の氏名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician1Name1" class="short-input" :disabled="isUseInput">
-                <input type="text" v-model="editEntity.politician1Name2" class="short-input" :disabled="isUseInput">
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                二人目議院名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician2GiinShubetsuString" :disabled="isUseInput">
-                <select v-model="kokkaigiinKoushoku2" :disabled="isUseInput" @change="onGiinShubetsu2"
-                    class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN_TEXT
-                        }}</option>
-                    <option value="議会のある地方自治体名">議会のある地方自治体名</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                二人目現職・候補者の別
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician2GenshokuKouhoString" disabled="true">
-                <select v-model="kokkaigiinShubetsu2" :disabled="isUseInput" @change="onKoushokuKbn2"
-                    class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{ ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KoushokuKbn.KOUHOSHA">{{ ShuushiDocV5KoushokuKbn.KOUHOSHA_TEXT
-                        }}</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                二人目代表者の氏名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician2Name1" class="short-input" :disabled="isUseInput">
-                <input type="text" v-model="editEntity.politician2Name2" class="short-input" :disabled="isUseInput">
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                三人目議院名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician3GiinShubetsuString" :disabled="isUseInput">
-                <select v-model="kokkaigiinKoushoku3" :disabled="isUseInput" @change="onGiinShubetsu3"
-                    class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN">{{
-                        ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN_TEXT
-                        }}</option>
-                    <option value="議会のある地方自治体名">議会のある地方自治体名</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                三人目現職・候補者の別
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician3GenshokuKouhoString" disabled="true">
-                <select v-model="kokkaigiinShubetsu3" :disabled="isUseInput" @change="onKoushokuKbn3"
-                    class="left-space">
-                    <option :value="BLANK"> </option>
-                    <option :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{ ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT
-                        }}</option>
-                    <option :value="ShuushiDocV5KoushokuKbn.KOUHOSHA">{{ ShuushiDocV5KoushokuKbn.KOUHOSHA_TEXT
-                        }}</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="one-line">
-            <div class="left-area">
-                三人目代表者の氏名
-            </div>
-            <div class="right-area">
-                <input type="text" v-model="editEntity.politician3Name1" class="short-input" :disabled="isUseInput">
-                <input type="text" v-model="editEntity.politician3Name2" class="short-input" :disabled="isUseInput">
-            </div>
-        </div>
-
-    </div>
-
-    <h3>団体規約</h3>
-
-    <div class="one-line">
-        <div class="left-area">
-            (名称及び所在地)
-        </div>
-        <div class="right-area">
-            第１条：本会は、&nbsp; {{ editEntity.dantaiName01 }}&nbsp;と称し、主たる事務所を下記住所ににおく。<br>
-            {{ editEntity.jimushoJusho + editEntity.jimushoJushoTatemono }}
+                    :value="ShuushiDocV5ShikinKanridantaiUmuConstants.NASHI" :disabled="!isUseInput">無</span>
         </div>
     </div>
 
     <div class="one-line">
         <div class="left-area">
-            (政治団体の目的)
+            支部の有無
         </div>
         <div class="right-area">
-            第２条：本会は、<input type="text" v-model="editEntity.dantaiPurpose" class="max-input"
-                :disabled="disablePurposeEdit && isUseInput">を本来の目的とし、あわせて会員相互の親睦を深めることを目的
-            とする。
+            <input type="checkbox" v-model="editEntity.umuHaveShibu" @click="alertHasShibu">有
         </div>
     </div>
 
-    <div class="one-line">
-        <div class="left-area">
-            (事業)
-        </div>
-        <div class="right-area">
-            <div class="form-group-vertical">
-                <div>
-                    第３条：本会は、前条の目的を達成するため次の事業を行う。
-                </div>
+    <!-- 資金管理団体および国会議員関係政治団体詳細 -->
+    <EditYoushiki01DietAndFunds :edit-entity="editEntity" :is-use-input="!isUseInput">
+    </EditYoushiki01DietAndFunds>
 
-                <div>
-                    <textarea v-model="businessTextKiyaku" class="max-input" disabled="true"></textarea>
-                </div>
-                <div>
-                    <input type="checkbox" v-model="hasBusinessOrgPublish">機関誌発行事業
-                    <input type="checkbox" v-model="hasBusinessPubRelation" class="left-space">宣伝事業
-                    <input type="checkbox" v-model="hasBusinessHeldParty" class="left-space">政治資金パーティ開催
-                </div>
-                <div>
-                    <input type="text" v-model="businessTextOther" placeholder="その他の事業をフリーで入力" class="max-input">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (会員)
-        </div>
-        <div class="right-area">
-            第４条：本会は、第２条の目的に賛同し、入会の意思(書面・電磁記録)を提出した者をもって会員とする。
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (役員)
-        </div>
-        <div class="right-area">
-            第５条：本会に次の役員をおく。<br>
-            代表者・会計責任者・会計職務代行者<input type="text" v-model="editEntity.irregularPosts"
-                placeholder="規制以上に役職者を追加する場合は自由記述する">
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (役員の選出及び任期)
-        </div>
-        <div class="right-area">
-            第６条：
-            <ol>
-                <li>役員は、総会において選出する。</li>
-                <li>役員の任期は１年とする。ただし、再任を妨げない。</li>
-            </ol>
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (会議)
-        </div>
-        <div class="right-area">
-            第７条：
-            <ol>
-                <li>会長は、毎年１回の通常総会、その他必要に応じて臨時総会を招集する。</li>
-                <li>会長は、必要に応じ役員会を招集する。</li>
-            </ol>
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (経費)
-        </div>
-        <div class="right-area">
-            第８条：本会の経費は、会費&nbsp;<select v-model="editEntity.paymentCycleKbn">
-                <option value="1">1年</option>
-                <option value="2">1か月</option>
-                <option value="3">半年</option>
-                <option value="0">なし</option>
-            </select>ごとに<input type="number" v-model="editEntity.membershipFee"
-                class="left-space input-number">円を徴収し、寄附金その他の収入をもって当てる。
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (会計年度及び会計監査)
-        </div>
-        <div class="right-area">
-            第９条：
-            <ol>
-                <li>本会の会計年度は、毎年１月１日から１２月３１日までとする。</li>
-                <li>会計責任者は、本会の経理につき年１回監事による監査を受け、その監査意見書を付して総会に報告する。</li>
-            </ol>
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (規約の改廃)
-        </div>
-        <div class="right-area">
-            第10条：本規約の改廃は、総会において決定する。
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (補則)
-        </div>
-        <div class="right-area">
-            <div class="form-group-vertical">
-                <div>
-                    <button @click="onInputArticle">条文を追加する</button>
-                </div>
-                <div>
-                    <textarea v-model="editEntity.addArticleContent" placeholder="あればその他追加条文をフリーで入力" class="max-input"
-                        disabled="true"></textarea>
-                </div>
-                <div>
-                    第{{ kiyakuJoubunNo }}条：本規約に定めのない事項については、役員会で決定する。
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="one-line">
-        <div class="left-area">
-            (附則)
-        </div>
-        <div class="right-area">
-            本規約は、{{ getWarekiLong(editEntity.establishDateValueString) }}より実施する。
-        </div>
-    </div>
+    <!-- 団体規約 -->
+    <EditYoushiki01Kiyaku :edit-entity="editEntity" :disable-purpose-edit="disablePurposeEdit" :is-use-input="!isUseInput">
+    </EditYoushiki01Kiyaku>
 
     <!-- メッセージ -->
     <div class="overMessage" v-if="messageType !== MessageConstants.VIEW_NONE">
@@ -1592,20 +595,5 @@ const businessTextKiyaku: ComputedRef<string> = computed(() => {
             @send-select-political-organization-kbn-interface="recieveSelectSeijidantaiKbnInterface">
         </SelectPoliticalOrgnizationKbn>
     </div>
-
-    <!-- 複数期間指定コンポーネント -->
-    <div v-if="isVisibleDatePeriod" class="overBackground"></div>
-    <div v-if="isVisibleDatePeriod" class="overComponent">
-        <InputMultiplePeriod @send-cancel-date-period="recieveCancelDatePeriod"
-            @send-date-period-interface="recieveDateperiodInterface"></InputMultiplePeriod>
-    </div>
-
-    <!-- 追加条文入力コンポーネント -->
-    <div v-if="isVisibleArticle" class="overBackground"></div>
-    <div v-if="isVisibleArticle" class="overComponent">
-        <InputArticle @send-cancel-kiyaku-article="recieveCancelKiyakuArticle"
-            @send-kiyaku-article-interface="recieveKiyakuArticleInterface"></InputArticle>
-    </div>
-
 </template>
 <style scoped></style>

@@ -18,7 +18,8 @@ export default defineConfig(({ mode }) => {
     // エイリアスの設定
     resolve: {
       alias: {
-        '#': path.resolve(import.meta.dirname, './src')
+        '#': path.resolve(import.meta.dirname, './src'),
+        'seijishikin-jp-normalize': path.resolve(import.meta.dirname, './node_modules/seijishikin-jp-normalize/dist/index.mjs')
       }
     },
     server: {

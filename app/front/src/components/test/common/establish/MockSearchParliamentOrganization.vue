@@ -50,8 +50,9 @@ const digitlgcode: ComputedRef<number> = computed(() => {
 });
 
 function onPrefSearch() {
-
-    prefOptions.value.push(createDto("00", "全国区"));
+    if(!props.isCity){
+        prefOptions.value.push(createDto("00", "全国区"));
+    }
 
     // TODO 県名検索
     prefOptions.value.push(createDto("01", "北海道"));
@@ -163,6 +164,7 @@ function recieveSubmit() {
     infoLevel.value = 0;
     messageType.value = 0;
 }
+
 </script>
 <template>
     <h3>議会指定</h3><br>
@@ -174,14 +176,16 @@ function recieveSubmit() {
         <div class="right-area">
             <div class="form-group-vertical">
                 <div>
-                    <input type="radio" v-model="giinType" v-if="!props.isCity"
-                        :value="ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN">{{
-                            ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN_TEXT }}
-                    <input type="radio" v-model="giinType" v-if="!props.isCity"
-                        :value="ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN" class="left-space">{{
-                            ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN_TEXT }}
+                    <span v-if="!props.isCity">
+                        <input type="radio" v-model="giinType"
+                            :value="ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN">{{
+                                ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN_TEXT }}
+                        <input type="radio" v-model="giinType" :value="ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN"
+                            class="left-space">{{
+                                ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN_TEXT }}
+                    </span>
                     <span v-if="props.isCity">
-                        <input type="radio" v-model="giinType" :value="giinTypeLocal" class="left-space">地方議会
+                        <input type="radio" v-model="giinType" :value="giinTypeLocal">地方議会
                     </span>
                 </div>
                 <div>

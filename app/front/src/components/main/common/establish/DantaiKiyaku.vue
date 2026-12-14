@@ -2,10 +2,12 @@
 import { onMounted, ref, type Ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { SeijidantaiMasterEntity, type SeijidantaiMasterEntityInterface } from '../../entity/seijidantaiMasterEntity';
+import { PaymentCycleKbnConstants } from './paymentCycleKbnConstants';
+import getKingakuString from '../../utils/getKingakuString';
 
 // よく使う定数
 // const BLANK: string = "";
-// const INIT_NUMBER: number = 0;
+const INIT_NUMBER: number = 0;
 // const INIT_BOOLEAN: boolean = false;
 // const SERVER_STATUS_OK: number = 200;
 // const SERVER_STATUS_ERROR: number = 400;
@@ -29,12 +31,17 @@ import { SeijidantaiMasterEntity, type SeijidantaiMasterEntityInterface } from '
 const route = useRoute();
 const viewEntity: Ref<SeijidantaiMasterEntityInterface> = ref(new SeijidantaiMasterEntity());
 
+const minJoubun: number = 11; // 団体規則テンプレート条最初の条数は11条から始まる
+const listArticle: Ref<string[]> = ref([]);
+const maxArticleNo: Ref<number> = ref(INIT_NUMBER);
 // queryを適用
 onMounted(() => {
     if (route.query.data) {
         try {
             // 文字列からオブジェクトに復元
             viewEntity.value = JSON.parse(route.query.data as string);
+            listArticle.value = viewEntity.value.addArticleContent.split("\n");
+            maxArticleNo.value = minJoubun + listArticle.value.length;
         } catch (e) {
             console.error('データのパースに失敗しました', e);
         }
@@ -113,10 +120,9 @@ onMounted(() => {
 
         <div class="one-line" style="text-align: left;">
             (経費)<br>
-            第８条：本会の経費は、会費&nbsp; {{ viewEntity.paymentCycleKbn }} ごとに {{ viewEntity.membershipFee
-            }}円を徴収し、寄附金その他の収入をもって当てる。
+            第８条：本会の経費は、会費&nbsp; {{ PaymentCycleKbnConstants.getLabel(viewEntity.paymentCycleKbn) }} ごとに
+            {{ getKingakuString(viewEntity.membershipFee) }}.-を徴収し、寄附金その他の収入をもって当てる。
         </div>
-
 
         <div class="one-line" style="text-align: left;">
             <div class="form-group-vertical">
@@ -126,7 +132,7 @@ onMounted(() => {
                 <div>
                     第９条：
                     <ol>
-                        <li>本会の会計年度は、毎年１月１日から１２月３１日までとする。</li>
+                        <li>本会の会計年度は、毎年1月1日から12月31日までとする。</li>
                         <li>会計責任者は、本会の経理につき年１回監事による監査を受け、その監査意見書を付して総会に報告する。</li>
                     </ol>
                 </div>
@@ -140,15 +146,14 @@ onMounted(() => {
 
         <div class="one-line" style="text-align: left;">
             <div class="form-group-vertical">
-
                 <div>
                     (補則)
                 </div>
                 <div>
-                    {{ viewEntity.addArticleContent }}
+                    <span v-for="body in listArticle">{{ body }} <br></span>
                 </div>
                 <div>
-                    第????条：本規約に定めのない事項については、役員会で決定する。
+                    第{{ maxArticleNo }}条：本規約に定めのない事項については、役員会で決定する。
                 </div>
             </div>
         </div>

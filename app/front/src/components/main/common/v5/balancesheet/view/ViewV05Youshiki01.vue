@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router';
 
 
 // よく使う定数
-// const BLANK: string = "";
+const BLANK: string = "";
 // const INIT_NUMBER: number = 0;
 // const INIT_BOOLEAN: boolean = false;
 // const SERVER_STATUS_OK: number = 200;
@@ -43,74 +43,6 @@ onMounted(() => {
     }
 });
 
-
-
-// viewDto.value.dantaiNameKana = "だんたいめいかな";
-// viewDto.value.dantaiName01 = "団体名";
-// viewDto.value.jimushoJusho = "和歌山県架空市山麓町";
-// viewDto.value.jimushoJushoTatemono = "三角ビル103";
-
-// viewDto.value.daihyoushaNameLast = "団体責任者";
-// viewDto.value.daihyoushaNameFirst = "花子";
-// viewDto.value.kaikeiSekinnshaNameLast = "会計責任者";
-// viewDto.value.kaikeiSekinnshaNameFirst = "太郎";
-
-// // 事務担当者
-// viewDto.value.jimuTantousha1NameLast = "事務担当者1";
-// viewDto.value.jimuTantousha1NameFirst = "直子1";
-// viewDto.value.jimuTantousha1Tel = "012-345-1xxx";
-// viewDto.value.jimuTantousha2NameLast = "事務担当者2";
-// viewDto.value.jimuTantousha2NameFirst = "直子2";
-// viewDto.value.jimuTantousha2Tel = "012-345-2xxx";
-// viewDto.value.jimuTantousha3NameLast = "事務担当者3";
-// viewDto.value.jimuTantousha3NameFirst = "直子3";
-// viewDto.value.jimuTantousha3Tel = "012-345-3xxx";
-
-// viewDto.value.dantaiKbn = ShuushiDocV5SeijiDantaiKbnConstants.SONOTA;
-// viewDto.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF;
-// // TODO 国会議員団体区分
-// // 0…未選択
-// // 1…1項団体
-// // 2…2項団体
-// // 3…双方に該当
-// // 双方に該当するが存在するためチェックボックスでないとダメ
-// // 現職の議員が代表を務めて、他の議員も応援する目的の団体、ってこと?
-// viewDto.value.kokkaiGiinDantaiKbn = 1;
-
-// // 資金管理団体
-// viewDto.value.umuShikinKanrenDantai = 1;
-// viewDto.value.koushokuName = "候補者";
-// viewDto.value.shikinDaihyouName1 = "管理団体";
-// viewDto.value.shikinDaihyouName2 = "次郎";
-
-
-// // 19条7項団体
-// viewDto.value.kokkaiGiin1GenKouho = "候補者1";
-// viewDto.value.kokkaiGiin1NameLast = "国会議員1";
-// viewDto.value.kokkaiGiin1NameFirst = "三郎1";
-// viewDto.value.kokkaiGiin1ShuuSan = "衆議院1";
-
-// viewDto.value.kokkaiGiin2GenKouho = "候補者2";
-// viewDto.value.kokkaiGiin2NameLast = "国会議員2";
-// viewDto.value.kokkaiGiin2NameFirst = "三郎2";
-// viewDto.value.kokkaiGiin2ShuuSan = "衆議院2";
-
-// viewDto.value.kokkaiGiin3GenKouho = "候補者3";
-// viewDto.value.kokkaiGiin3NameLast = "国会議員33";
-// viewDto.value.kokkaiGiin3NameFirst = "三郎3";
-// viewDto.value.kokkaiGiin3ShuuSan = "衆議院3";
-
-
-
-// viewDto.value.kanriDantaiPeriodEnd = "R8.4.12";
-// viewDto.value.kanriDantaiPeriodStart = "R8.4.11";
-// viewDto.value.kanriDantaiPeriodRest = "R8.5.11～R8.5.12、R8.9.11～R8.9.12";
-
-// viewDto.value.giinDantantaiTokureiPeriodEnd = "R8.3.12";
-// viewDto.value.giinDantantaiTokureiPeriodStart = "R8.3.11";
-// viewDto.value.giinDantantaiTokureiPeriodRest = "R8.6.11～R8.6.12、R8.7.11～R8.7.12";
-
-
 //国会議員団体用 
 const isKokkaiGiinDantai1Kou: ComputedRef<boolean> =
     computed(() => 1 == viewDto.value.kokkaiGiinDantaiKbn || 3 == viewDto.value.kokkaiGiinDantaiKbn);
@@ -145,6 +77,17 @@ const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
 //     }
 //     return value;
 // });
+
+const shikinKoushokuShurui: ComputedRef<string> = computed(() => {
+    if (BLANK === viewDto.value.koushokuName) {
+
+        return BLANK;
+    } else {
+
+        return viewDto.value.koushokuName + "・" + viewDto.value.koushokuGenKouho;
+    }
+
+});
 
 </script>
 <template>
@@ -192,7 +135,7 @@ const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
                     </div>
                     <div class="right-area">
                         {{ viewDto.daihyoushaNameLast }} <span class="left-space">{{ viewDto.daihyoushaNameFirst
-                        }}</span>
+                            }}</span>
                     </div>
                 </div>
 
@@ -203,7 +146,7 @@ const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
                     <div class="right-area">
                         {{ viewDto.kaikeiSekinnshaNameLast }} <span class="left-space">{{
                             viewDto.kaikeiSekinnshaNameFirst
-                        }}</span>
+                            }}</span>
                     </div>
                 </div>
 
@@ -222,7 +165,7 @@ const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                             {{ viewDto.jimuTantousha1NameLast }} <span class="left-space">{{
                                 viewDto.jimuTantousha1NameFirst
-                            }}</span><br>
+                                }}</span><br>
                             (電話){{ viewDto.jimuTantousha1Tel }}
                         </div>
 
@@ -230,7 +173,7 @@ const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                             {{ viewDto.jimuTantousha2NameLast }} <span class="left-space">{{
                                 viewDto.jimuTantousha2NameFirst
-                            }}</span><br>
+                                }}</span><br>
                             (電話){{ viewDto.jimuTantousha2Tel }}
                         </div>
 
@@ -238,7 +181,7 @@ const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                             {{ viewDto.jimuTantousha3NameLast }} <span class="left-space">{{
                                 viewDto.jimuTantousha3NameFirst
-                            }}</span><br>
+                                }}</span><br>
                             (電話){{ viewDto.jimuTantousha3Tel }}
                         </div>
 
@@ -326,7 +269,7 @@ const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
                                         公職の種類
                                     </td>
                                     <td>
-                                        {{ viewDto.koushokuName }}・{{ viewDto.koushokuGenKouho }}<br>
+                                        {{ shikinKoushokuShurui }}<br>
                                     </td>
                                 </tr>
 

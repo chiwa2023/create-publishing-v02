@@ -20,11 +20,22 @@ interface SeijidantaiMasterEntityInterface {
     /** 申請日実値(西暦テキスト) */
     petitionDateValueString: string;
 
+    /** 提出先選挙管理委員会コード(県) */
+    submissionPrefCode: string;
+    /** 提出先選挙管理委員会コード(名称) */
+    submissionPrefName: string;
+
     /** 政治団体名称 */
     dantaiName01: string;
 
     /** 政治団体名称かな */
     dantaiNameKana: string;
+
+
+    /** 事務所の郵便番号1 */
+    jimushoPostalcode1: string
+    /** 事務所の郵便番号2 */
+    jimushoPostalcode2: string
 
     /** 事務所の住所 */
     jimushoJusho: string;
@@ -32,10 +43,17 @@ interface SeijidantaiMasterEntityInterface {
     /** 事務所の住所建物 */
     jimushoJushoTatemono: string;
 
+    /** 事務所の電話番号1 */
+    jimushoPhon1: string;
+
+    /** 事務所の電話番号2 */
+    jimushoPhon2: string;
+
+    /** 事務所の電話番号3 */
+    jimushoPhon3: string;
+
     /** 代表者関連者個人コード */
     daihyoushaKanrenshaCode: string;
-
-
 
     /** 代表者の姓かな */
     daihyoushaNameLastKana: string;
@@ -161,6 +179,9 @@ interface SeijidantaiMasterEntityInterface {
     /** 事務担当者1選任月日(西暦) */
     jimuTantousha1AppointmentDateValueString: string;
 
+    /** 事務担当者2の関連者コード */
+    jimuTantousha2KanrenshaCode: string;
+
     /** 事務担当者2の姓 */
     jimuTantousha2NameLast: string;
 
@@ -169,6 +190,9 @@ interface SeijidantaiMasterEntityInterface {
 
     /** 事務担当者2の電話番号 */
     jimuTantousha2Tel: string;
+
+    /** 事務担当者3の関連者コード */
+    jimuTantousha3KanrenshaCode: string;
 
     /** 事務担当者3の姓 */
     jimuTantousha3NameLast: string;
@@ -185,6 +209,9 @@ interface SeijidantaiMasterEntityInterface {
     /** 活動区域区分 */
     katsudouKuikiKbn: number;
 
+    /** 支部の有無(親) */
+    umuHaveShibu: boolean;
+
     /** 国会議員関連団体区分 */
     kokkaiGiinDantaiKbn: number;
 
@@ -200,16 +227,16 @@ interface SeijidantaiMasterEntityInterface {
     shikinDaihyouName2: string;
 
     /**　資金管理団体申請者都道府県コード  */
-    prefCode: string;
+    shikinPrefCode: string;
 
     /**　資金管理団体申請者都道府県名  */
-    prefName: string;
+    shikinPrefName: string;
 
     /**　資金管理団体申請者地方自治体コード  */
-    localGovCode: string;
+    shikinLocalGovCode: string;
 
     /**　資金管理団体申請者地方自治体名  */
-    localGovName: string;
+    shikinLocalGovName: string;
 
 
 
@@ -388,17 +415,39 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
     /** 申請日実値(西暦テキスト) */
     petitionDateValueString: string;
 
+    /** 提出先選挙管理委員会コード(県) */
+    submissionPrefCode: string;
+    /** 提出先選挙管理委員会コード(名称) */
+    submissionPrefName: string;
+
     /** 政治団体名称 */
     dantaiName01: string;
 
     /** 政治団体名称かな */
     dantaiNameKana: string;
 
+    /** 事務所の郵便番号1 */
+    jimushoPostalcode1: string
+    /** 事務所の郵便番号2 */
+    jimushoPostalcode2: string
+
     /** 事務所の住所 */
     jimushoJusho: string;
 
     /** 事務所の住所建物 */
     jimushoJushoTatemono: string;
+
+    /** 事務所の電話番号1 */
+    jimushoPhon1: string;
+
+    /** 事務所の電話番号2 */
+    jimushoPhon2: string;
+
+    /** 事務所の電話番号3 */
+    jimushoPhon3: string;
+
+
+
 
     /** 代表者関連者個人コード */
     daihyoushaKanrenshaCode: string;
@@ -517,6 +566,9 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
     /** 事務担当者1選任月日(西暦) */
     jimuTantousha1AppointmentDateValueString: string;
 
+    /** 事務担当者2の関連者コード */
+    jimuTantousha2KanrenshaCode: string;
+
     /** 事務担当者2の姓 */
     jimuTantousha2NameLast: string;
 
@@ -525,6 +577,9 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
 
     /** 事務担当者2の電話番号 */
     jimuTantousha2Tel: string;
+
+    /** 事務担当者3の関連者コード */
+    jimuTantousha3KanrenshaCode: string;
 
     /** 事務担当者3の姓 */
     jimuTantousha3NameLast: string;
@@ -540,6 +595,9 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
 
     /** 活動区域区分 */
     katsudouKuikiKbn: number;
+
+    /** 支部の有無(親) */
+    umuHaveShibu: boolean;
 
     /** 国会議員関連団体区分 */
     kokkaiGiinDantaiKbn: number;
@@ -558,16 +616,16 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
 
 
     /**　資金管理団体申請者都道府県コード  */
-    prefCode: string;
+    shikinPrefCode: string;
 
     /**　資金管理団体申請者都道府県名  */
-    prefName: string;
+    shikinPrefName: string;
 
     /**　資金管理団体申請者地方自治体コード  */
-    localGovCode: string;
+    shikinLocalGovCode: string;
 
     /**　資金管理団体申請者地方自治体名  */
-    localGovName: string;
+    shikinLocalGovName: string;
 
 
 
@@ -732,7 +790,7 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
     constructor() {
         const INIT_NUMBER: number = 0;
         const INIT_STRING: string = "";
-        // const INIT_BOOLEAN: boolean = false;
+        const INIT_BOOLEAN: boolean = false;
         const INIT_DATE: string = convertDateText(new Date());
 
         // this.tableYear = INIT_NUMBER;
@@ -746,12 +804,20 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
         this.establishDateValueString = INIT_DATE;
         this.petitionDate = INIT_STRING;
         this.petitionDateValueString = INIT_DATE;
+        this.submissionPrefCode = INIT_STRING;
+        this.submissionPrefName = INIT_STRING;
 
         this.dantaiName01 = INIT_STRING;
         this.dantaiNameKana = INIT_STRING;
+
+        this.jimushoPostalcode1 = INIT_STRING;
+        this.jimushoPostalcode2 = INIT_STRING;
+
         this.jimushoJusho = INIT_STRING;
         this.jimushoJushoTatemono = INIT_STRING;
-
+        this.jimushoPhon1 = INIT_STRING;
+        this.jimushoPhon2 = INIT_STRING;
+        this.jimushoPhon3 = INIT_STRING;
 
         this.daihyoushaKanrenshaCode = INIT_STRING;
         this.daihyoushaNameLastKana = INIT_STRING;
@@ -792,9 +858,11 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
         this.jimuTantousha1SeinengappiValueString = INIT_DATE;
         this.jimuTantousha1AppointmentDate = INIT_STRING;
         this.jimuTantousha1AppointmentDateValueString = INIT_DATE;
+        this.jimuTantousha2KanrenshaCode = INIT_STRING;
         this.jimuTantousha2NameLast = INIT_STRING;
         this.jimuTantousha2NameFirst = INIT_STRING;
         this.jimuTantousha2Tel = INIT_STRING;
+        this.jimuTantousha3KanrenshaCode = INIT_STRING;
         this.jimuTantousha3NameLast = INIT_STRING;
         this.jimuTantousha3NameFirst = INIT_STRING;
         this.jimuTantousha3Tel = INIT_STRING;
@@ -802,6 +870,8 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
         // 団体属性
         this.dantaiKbn = INIT_STRING;
         this.katsudouKuikiKbn = INIT_NUMBER;
+        this.umuHaveShibu = INIT_BOOLEAN;
+
         this.kokkaiGiinDantaiKbn = INIT_NUMBER;
 
         // 資金管理団体の有無
@@ -811,10 +881,10 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
         this.shikinDaihyouName1 = INIT_STRING;
         this.shikinDaihyouName2 = INIT_STRING;
 
-        this.prefCode = INIT_STRING;
-        this.prefName = INIT_STRING;
-        this.localGovCode = INIT_STRING;
-        this.localGovName = INIT_STRING;
+        this.shikinPrefCode = INIT_STRING;
+        this.shikinPrefName = INIT_STRING;
+        this.shikinLocalGovCode = INIT_STRING;
+        this.shikinLocalGovName = INIT_STRING;
 
 
 
@@ -830,7 +900,7 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
         this.politician1LocalGovCode = INIT_STRING;
         this.politician1LocalGovName = INIT_STRING;
         this.politician1GiinShubetsu = INIT_NUMBER;
-        this.politician1GenshokuKouho = INIT_NUMBER;
+        this.politician1GenshokuKouho = -1;
         this.politician1GiinShubetsuString = INIT_STRING;
         this.politician1GenshokuKouhoString = INIT_STRING;
 
@@ -844,7 +914,7 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
         this.politician2LocalGovCode = INIT_STRING;
         this.politician2LocalGovName = INIT_STRING;
         this.politician2GiinShubetsu = INIT_NUMBER;
-        this.politician2GenshokuKouho = INIT_NUMBER;
+        this.politician2GenshokuKouho = -1;
         this.politician2GiinShubetsuString = INIT_STRING;
         this.politician2GenshokuKouhoString = INIT_STRING;
 
@@ -858,7 +928,7 @@ class SeijidantaiMasterEntity implements SeijidantaiMasterEntityInterface {
         this.politician3LocalGovCode = INIT_STRING;
         this.politician3LocalGovName = INIT_STRING;
         this.politician3GiinShubetsu = INIT_NUMBER;
-        this.politician3GenshokuKouho = INIT_NUMBER;
+        this.politician3GenshokuKouho = -1;
         this.politician3GiinShubetsuString = INIT_STRING;
         this.politician3GenshokuKouhoString = INIT_STRING;
 

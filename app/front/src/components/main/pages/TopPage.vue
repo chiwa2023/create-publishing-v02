@@ -1,8 +1,34 @@
 ﻿<script setup lang="ts">
+import { onMounted } from 'vue';
 import RoutePathConstants from '../../../routePathConstants';
 import router from '../../../router';
+import { SelectOptionNumberDto, type SelectOptionNumberDtoInterface } from 'seijishikin-jp-normalize_common-tool';
 
-function onLogin(){
+onMounted(() =>{
+    // どのタイミングでも(onMounted?)いいがこのページで発生年を取得してSessionに保存しておく
+    const tableYearList:SelectOptionNumberDtoInterface[] = [];
+    tableYearList.push(createDto(2019));
+    tableYearList.push(createDto(2020));
+    tableYearList.push(createDto(2021));
+    tableYearList.push(createDto(2022));
+    tableYearList.push(createDto(2023));
+    tableYearList.push(createDto(2024));
+    tableYearList.push(createDto(2025));
+    tableYearList.push(createDto(2026));
+    tableYearList.push(createDto(2027));
+    sessionStorage.setItem("tableYearList" ,JSON.stringify(tableYearList));
+});
+
+function createDto(year:number):SelectOptionNumberDtoInterface{
+    const dto:SelectOptionNumberDtoInterface = new SelectOptionNumberDto();
+    dto.value = year;
+    dto.text = String(year);
+    return dto;
+}
+
+
+
+function onLogin() {
     router.push(RoutePathConstants.PAGE_MENU_TEMP);
 }
 </script>
@@ -10,6 +36,7 @@ function onLogin(){
     <div class="container">
         <div class="login-page">
             <div class="form-container">
+                <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_COMPONENT>開発台紙</RouterLink>
                 <h1>政治資金関連者標準化サイト(政治資金収支報告書作成)</h1>
                 <h2>ユーザログイン</h2>
 
@@ -56,7 +83,7 @@ function onLogin(){
     </div>
 
 
-        <!-- メッセージ表示 
+    <!-- メッセージ表示 
         <div class="overMessage" v-if="messageType !== MessageConstants.VIEW_NONE">
             <MessageView :info-level="infoLevel" :message-type="messageType" :title="MESS_PAGE_NAME" :message="message"
                 :caller="caller" @send-submit="recieveSubmit">

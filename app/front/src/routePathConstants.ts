@@ -95,6 +95,16 @@ export default class RoutePathConstants {
     static readonly PAGE_SHITO_V05_1509: string = this.BASE_PATH + "/view-shito-v05-1509";
     static readonly PAGE_SHITO_V05_1600: string = this.BASE_PATH + "/view-shito-v05-1601";
 
+
+    /** 団体設立 */
+    static readonly PAGE_ESTABLISH_SEIJIDANTAI: string = this.BASE_PATH + "/establish-seijidantai";
+    /** 団体編集 */
+    static readonly PAGE_EDIT_SEIJIDANTAI: string = this.BASE_PATH + "/edit-seijidantai";
+    static readonly PAGE_SEIJIDANTAI_SETSURITSUTODOKE: string = this.BASE_PATH + "/view-setsuritsu-todoke";
+    static readonly PAGE_SEIJIDANTAI_DANTAI_KIYAKU: string = this.BASE_PATH + "/view-dantai-kiyaku";
+    static readonly PAGE_SEIJIDANTAI_IDOUTODOKE: string = this.BASE_PATH + "/view-idoutodoke";
+
+
     /** 関連者追加属性 */
     static readonly PAGE_EDIT_KANRENSHA_ATTRIBUTE: string = this.BASE_PATH + "/edit-kanrensha-attribute";
 

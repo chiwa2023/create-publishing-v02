@@ -1,11 +1,12 @@
 ﻿<script setup lang="ts">
 import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
 import inputSelectDisplayBold from "./inputSelectDisplayBold";
+import getGiinShubetsuText from "./getGiinShubetsuText";
 import { SelectSeijidantaiKbnDto, type SelectSeijidantaiKbnDtoInterface } from "../../dto/establish/selectSeijidantaiKbnDto";
 import { SearchKanrenshaPerson, SearchKanrenshaSeijidantai, SearchPoliticalParty, type KanrenshaPersonMasterEntityInterface, type KanrenshaSeijidantaiMasterEntityInterface } from "seijishikin-jp-normalize_common-tool";
 import MockSearchParliamentOrganization from "../../../test/common/establish/MockSearchParliamentOrganization.vue";
 import type { ParliamentOrganizationDtoInterface } from "../../dto/establish/parliamentOrganizationDto.ts";
-import { ShuushiDocV5KokkaiGiinShubestuConstants, ShuushiDocV5KoushokuKbn } from "seijishikin-jp-normalize";
+import { ShuushiDocV5KoushokuKbn } from "seijishikin-jp-normalize";
 import type { SeijidantaiMasterEntityInterface } from "../../entity/seijidantaiMasterEntity.ts";
 
 // props,emits
@@ -13,7 +14,7 @@ const props = defineProps<{ editEntity: SeijidantaiMasterEntityInterface }>();
 const emits = defineEmits(["sendCancelSelectPoliticalOrganizationKbn", "sendSelectPoliticalOrganizationKbnInterface"]);
 
 // よく使う定数
-const BLANK: string = "";
+// const BLANK: string = "";
 const INIT_NUMBER: number = 0;
 // const INIT_BOOLEAN: boolean = false;
 // const SERVER_STATUS_OK: number = 200;
@@ -37,37 +38,6 @@ const INIT_NUMBER: number = 0;
 
 /** 伝送Dto */
 const editDto: Ref<SelectSeijidantaiKbnDtoInterface> = ref(new SelectSeijidantaiKbnDto());
-
-// onMounted(() => {
-
-// });
-// watch(
-//     () => props.editEntity,
-//     (newEntity) => {
-//         if (newEntity) {
-
-// editDto.value.politicalPartyId = props.editEntity.;
-// editDto.value.politicalPartyCode = props.editEntity.;
-// editDto.value.politicalPartyName = props.editEntity.;
-
-// editDto.value.politician1Id = props.editEntity.;
-// editDto.value.politician1Code = props.editEntity.;
-// editDto.value.politician1Name = props.editEntity.;
-// editDto.value.politician1NameKana = props.editEntity.;
-// editDto.value.politician1PrefCode = props.editEntity.;
-// editDto.value.politician1PrefName = props.editEntity.;
-// editDto.value.politician1LocalGovCode = props.editEntity.;
-// editDto.value.politician1LocalGovName = props.editEntity.;
-// editDto.value.politician1GenshokuKouho = props.editEntity.;
-// editDto.value.politician1GiinShubetsu = props.editEntity.;
-
-// editDto.value.seijidantaiId = props.editEntity.pol;
-// editDto.value.seijidantaiCode = props.editEntity.;
-// editDto.value.seijidantaiName = props.editEntity.;
-//         }
-//     },
-//     { immediate: true, deep: true }
-// );
 
 //選択肢選択
 const selectedOrganizationKbn: Ref<string> = ref("0");
@@ -106,9 +76,21 @@ const isSpecialPartyOrgnization: ComputedRef<boolean> = computed(() => cntSpecia
 const isPurposeOrganization: ComputedRef<boolean> = computed(() => cntPurposeOrganization === selectedOrganizationKbn.value);
 const isOrganizationBranch: ComputedRef<boolean> = computed(() => cntOrganizationBranch === selectedOrganizationKbn.value);
 
+// const isKokkaiGiin: Ref<boolean> = ref(false);
 
-
-const isKokkaiGiin: Ref<boolean> = ref(false);
+/** 本人対象の場合に代表者を複写する */
+function copyDaihyoushaToPolitician1() {
+    editDto.value.politician1Code = props.editEntity.daihyoushaKanrenshaCode;
+    editDto.value.politician1Name1 = props.editEntity.daihyoushaNameLast;
+    editDto.value.politician1Name2 = props.editEntity.daihyoushaNameFirst;
+    editDto.value.politician1NameKana = props.editEntity.daihyoushaNameLastKana + "　" + props.editEntity.daihyoushaNameFirstKana;
+    editDto.value.politician1PrefCode = props.editEntity.shikinPrefCode;
+    editDto.value.politician1PrefName = props.editEntity.shikinPrefName;
+    editDto.value.politician1LocalGovCode = props.editEntity.shikinLocalGovCode;
+    editDto.value.politician1LocalGovName = props.editEntity.shikinLocalGovName;
+    editDto.value.politician1GenshokuKouho = props.editEntity.politician1GenshokuKouho;
+    editDto.value.politician1GiinShubetsu = props.editEntity.politician1GiinShubetsu;
+}
 
 watch(selectedOrganizationKbn, () => {
     switch (selectedOrganizationKbn.value) {
@@ -118,14 +100,12 @@ watch(selectedOrganizationKbn, () => {
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = false;
             break;
         // Q2.(各議員でなく、政党への唯一の資金提供窓口である)政治資金団体である
         case cntPartyManageFunds:
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = false;
             break;
 
         // Q3.政党要件を満たす政党の支部である
@@ -133,7 +113,6 @@ watch(selectedOrganizationKbn, () => {
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = false;
             break;
 
         // Q4.代表者は国会議員の現職である
@@ -142,19 +121,8 @@ watch(selectedOrganizationKbn, () => {
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
             //  本人対象の場合は代表者を複写する
-            // editDto.value.politician1Id = props.editEntity.daihyousha;
-            editDto.value.politician1Code = props.editEntity.daihyoushaKanrenshaCode;
-            editDto.value.politician1Name1 = props.editEntity.daihyoushaNameLast;
-            editDto.value.politician1Name2 = props.editEntity.daihyoushaNameFirst;
-            editDto.value.politician1NameKana = props.editEntity.daihyoushaNameLastKana + "　" + props.editEntity.daihyoushaNameFirstKana;
-            editDto.value.politician1PrefCode = props.editEntity.prefCode;
-            editDto.value.politician1PrefName = props.editEntity.prefName;
-            editDto.value.politician1LocalGovCode = props.editEntity.localGovCode;
-            editDto.value.politician1LocalGovName = props.editEntity.localGovName;
-            editDto.value.politician1GenshokuKouho = props.editEntity.politician1GenshokuKouho;
-            editDto.value.politician1GiinShubetsu = props.editEntity.politician1GiinShubetsu;
+            copyDaihyoushaToPolitician1();
 
-            isKokkaiGiin.value = true;
             break;
 
         // Q5.国会議員の現職または候補者を後援または推薦している
@@ -162,7 +130,6 @@ watch(selectedOrganizationKbn, () => {
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = true;
             break;
 
         //Q6.代表者は地方の首長または地方議会議員の現職である
@@ -171,19 +138,8 @@ watch(selectedOrganizationKbn, () => {
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
             //  本人対象の場合は代表者を複写する
-            // editDto.value.politician1Id = props.editEntity.daihyousha;
-            editDto.value.politician1Code = props.editEntity.daihyoushaKanrenshaCode;
-            editDto.value.politician1Name1 = props.editEntity.daihyoushaNameLast;
-            editDto.value.politician1Name2 = props.editEntity.daihyoushaNameFirst;
-            editDto.value.politician1NameKana = props.editEntity.daihyoushaNameLastKana + "　" + props.editEntity.daihyoushaNameFirstKana;
-            editDto.value.politician1PrefCode = props.editEntity.prefCode;
-            editDto.value.politician1PrefName = props.editEntity.prefName;
-            editDto.value.politician1LocalGovCode = props.editEntity.localGovCode;
-            editDto.value.politician1LocalGovName = props.editEntity.localGovName;
-            editDto.value.politician1GenshokuKouho = props.editEntity.politician1GenshokuKouho;
-            editDto.value.politician1GiinShubetsu = props.editEntity.politician1GiinShubetsu;
+            copyDaihyoushaToPolitician1();
 
-            isKokkaiGiin.value = false;
             break;
 
         // Q7.地方の首長または地方議会議員の現職または候補者を後援または推薦している
@@ -191,7 +147,6 @@ watch(selectedOrganizationKbn, () => {
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = false;
             break;
 
         // Q8.パーティの収益(の一部)が政治活動に使われ、かつ収入が10,000,000円である団体である
@@ -199,7 +154,6 @@ watch(selectedOrganizationKbn, () => {
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = false;
             break;
 
         // Q9.議員の後援・推薦はしていないが、政治的主張活動を継続的に行っている
@@ -207,7 +161,6 @@ watch(selectedOrganizationKbn, () => {
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = false;
             break;
 
         //Q10.政治団体の支部である
@@ -215,7 +168,6 @@ watch(selectedOrganizationKbn, () => {
             editDto.value = new SelectSeijidantaiKbnDto();
             editDto.value.organizationKbn = selectedOrganizationKbn.value;
 
-            isKokkaiGiin.value = false;
             break;
     }
 });
@@ -413,44 +365,9 @@ function recievePersonInterface(selectedEntity: KanrenshaPersonMasterEntityInter
     isVisibleSearchPoliticianAll.value = false;
 }
 
-const shubetsuText1: ComputedRef<string> = computed(() => {
-    switch (editDto.value.politician1GiinShubetsu) {
-        case ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN:
-            return ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editDto.value.politician1GiinShubetsu);
-        case ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN:
-            return ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editDto.value.politician1GiinShubetsu);
-        case 3:
-            return "地方議会";
-        default:
-            return BLANK;
-    }
-});
-
-const shubetsuText2: ComputedRef<string> = computed(() => {
-    switch (editDto.value.politician2GiinShubetsu) {
-        case ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN:
-            return ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editDto.value.politician2GiinShubetsu);
-        case ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN:
-            return ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editDto.value.politician2GiinShubetsu);
-        case 3:
-            return "地方議会";
-        default:
-            return BLANK;
-    }
-});
-
-const shubetsuText3: ComputedRef<string> = computed(() => {
-    switch (editDto.value.politician3GiinShubetsu) {
-        case ShuushiDocV5KokkaiGiinShubestuConstants.SHUUGIIN:
-            return ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editDto.value.politician3GiinShubetsu);
-        case ShuushiDocV5KokkaiGiinShubestuConstants.SANGIIN:
-            return ShuushiDocV5KokkaiGiinShubestuConstants.getLabel(editDto.value.politician3GiinShubetsu);
-        case 3:
-            return "地方議会";
-        default:
-            return BLANK;
-    }
-});
+const shubetsuText1: ComputedRef<string> = computed(() => getGiinShubetsuText(editDto.value.politician1GiinShubetsu));
+const shubetsuText2: ComputedRef<string> = computed(() => getGiinShubetsuText(editDto.value.politician2GiinShubetsu));
+const shubetsuText3: ComputedRef<string> = computed(() => getGiinShubetsuText(editDto.value.politician3GiinShubetsu));
 
 /** キャンセル */
 function onCancel() {
@@ -522,6 +439,7 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <button class="left-space" @click="onSearchParliamentOrganization(1)">議会検索</button><br>
         <span>
             現時点で
+            <span><input type="radio" v-model="editDto.politician1GenshokuKouho" :value="-1">なし</span>
             <span><input type="radio" v-model="editDto.politician1GenshokuKouho"
                     :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
                         ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
@@ -543,6 +461,7 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <button class="left-space" @click="onSearchParliamentOrganization(2)">議会検索</button><br>
         <span>
             現時点で
+            <span><input type="radio" v-model="editDto.politician2GenshokuKouho" :value="-1">なし</span>
             <span><input type="radio" v-model="editDto.politician2GenshokuKouho"
                     :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
                         ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
@@ -565,6 +484,7 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <button class="left-space" @click="onSearchParliamentOrganization(3)">議会検索</button><br>
         <span>
             現時点で
+            <span><input type="radio" v-model="editDto.politician3GenshokuKouho" :value="-1">なし</span>
             <span><input type="radio" v-model="editDto.politician3GenshokuKouho"
                     :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
                         ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
@@ -593,6 +513,7 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <button class="left-space" @click="onSearchParliamentOrganization(1)">議会検索</button><br>
         <span>
             現時点で
+            <span><input type="radio" v-model="editDto.politician1GenshokuKouho" :value="-1">なし</span>
             <span><input type="radio" v-model="editDto.politician1GenshokuKouho"
                     :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
                         ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
@@ -614,6 +535,7 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <button class="left-space" @click="onSearchParliamentOrganization(2)">議会検索</button><br>
         <span>
             現時点で
+            <span><input type="radio" v-model="editDto.politician2GenshokuKouho" :value="-1">なし</span>
             <span><input type="radio" v-model="editDto.politician2GenshokuKouho"
                     :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
                         ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
@@ -636,6 +558,7 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <button class="left-space" @click="onSearchParliamentOrganization(3)">議会検索</button><br>
         <span>
             現時点で
+            <span><input type="radio" v-model="editDto.politician3GenshokuKouho" :value="-1">なし</span>
             <span><input type="radio" v-model="editDto.politician3GenshokuKouho"
                     :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
                         ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
@@ -658,6 +581,7 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <button class="left-space" @click="onSearchParliamentOrganization(1)">議会検索</button><br>
         <span>
             現時点で
+            <span><input type="radio" v-model="editDto.politician1GenshokuKouho" :value="-1">なし</span>
             <span><input type="radio" v-model="editDto.politician1GenshokuKouho"
                     :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
                         ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
@@ -683,7 +607,17 @@ const isLocal: ComputedRef<boolean> = computed(() => {
         <input type="text" v-model="editDto.politician1PrefName" disabled="true" class="left-space">
         <input type="text" v-model="editDto.politician1LocalGovName" disabled="true" class="left-space">
         <button class="left-space" @click="onSearchParliamentOrganization(1)">議会検索</button><br>
-
+        <span>
+            現時点で
+            <span><input type="radio" v-model="editDto.politician1GenshokuKouho" :value="-1">なし</span>
+            <span><input type="radio" v-model="editDto.politician1GenshokuKouho"
+                    :value="ShuushiDocV5KoushokuKbn.GENSHOKU">{{
+                        ShuushiDocV5KoushokuKbn.GENSHOKU_TEXT }}</span>
+            <span><input type="radio" v-model="editDto.politician1GenshokuKouho"
+                    :value="ShuushiDocV5KoushokuKbn.KOUHOSHA">{{
+                        ShuushiDocV5KoushokuKbn.KOUHOSHA_TEXT }}</span>
+            である
+        </span><br>
         <button @click="onSave" style="margin-top: 0.5%;margin-bottom: 1.5%;">政治団体区分決定</button><br>
     </span>
 

@@ -4,6 +4,8 @@ import { computed, onMounted, ref, type ComputedRef, type Ref } from 'vue';
 import getWarekiLong from '../../utils/getWarekiLong';
 import { ShuushiDocV5KatsudouKuikiConstants, ShuushiDocV5SeijiDantaiKbnConstants } from 'seijishikin-jp-normalize';
 import { useRoute } from 'vue-router';
+import getTodokedesaki from './getTodokedesaki';
+import isSozeiTokubetsuSochi from './isSozeiTokubetsuSochi';
 
 
 // よく使う定数
@@ -31,6 +33,11 @@ const BLANK: string = "";
 // 編集Entity
 const route = useRoute();
 const viewEntity: Ref<SeijidantaiMasterEntityInterface> = ref(new SeijidantaiMasterEntity());
+const sozeiTokubetsuSochi: ComputedRef<boolean> = computed(() => {
+    return isSozeiTokubetsuSochi(viewEntity.value.dantaiKbn, viewEntity.value.politician1Name1);
+});
+
+const sozeiTokubetsuSochiNashi: ComputedRef<boolean> = computed(() => !sozeiTokubetsuSochi.value);
 
 // queryを適用
 onMounted(() => {
@@ -38,91 +45,30 @@ onMounted(() => {
         try {
             // 文字列からオブジェクトに復元
             viewEntity.value = JSON.parse(route.query.data as string);
+
+            // お役所に提出する文書を模しているので常に和暦に変換
+            viewEntity.value.establishDate = getWarekiLong(viewEntity.value.establishDateValueString);
+
+            if (BLANK !== viewEntity.value.daihyoushaNameLast) {
+                viewEntity.value.daihyoushaAppointmentDate = getWarekiLong(viewEntity.value.daihyoushaAppointmentDateValueString);
+                viewEntity.value.daihyoushaSeinengappi = getWarekiLong(viewEntity.value.daihyoushaSeinengappiValueString);
+            }
+            if (BLANK !== viewEntity.value.kaikeiSekinnshaNameLast) {
+                viewEntity.value.kaikeiSekinnshaAppointmentDate = getWarekiLong(viewEntity.value.kaikeiSekinnshaAppointmentDateValueString);
+                viewEntity.value.kaikeiSekinnshaSeinengappi = getWarekiLong(viewEntity.value.kaikeiSekinnshaSeinengappiValueString);
+            }
+            if (BLANK !== viewEntity.value.jimuTantousha1NameLast) {
+                viewEntity.value.jimuTantousha1AppointmentDate = getWarekiLong(viewEntity.value.jimuTantousha1AppointmentDateValueString);
+                viewEntity.value.jimuTantousha1Seinengappi = getWarekiLong(viewEntity.value.jimuTantousha1SeinengappiValueString);
+            }
         } catch (e) {
             console.error('データのパースに失敗しました', e);
         }
     }
 });
 
-
-
-
-// viewEntity.value.establishDateValueString = "2026-09-17";
-// viewEntity.value.dantaiKbn = ShuushiDocV5SeijiDantaiKbnConstants.SEITOU
-// viewEntity.value.katsudouKuikiKbn = ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF;
-// viewEntity.value.kokkaiGiinDantaiKbn = 1;
-
-// viewEntity.value.dantaiName01 = "ちゃらんぽらん政治団体";
-// viewEntity.value.dantaiNameKana = "ちゃらんぽらんせいじだんたい";
-
-// viewEntity.value.jimushoJusho = "和歌山県架空市湖畔町";
-// viewEntity.value.jimushoJushoTatemono = "三角ビル305";
-
-
-// viewEntity.value.daihyoushaNameLast = "代表者";
-// viewEntity.value.daihyoushaNameFirst = "太郎";
-// viewEntity.value.daihyoushaJuusho = "三重県山麓市架空町";
-// viewEntity.value.daihyoushaJuushoTatemono = "傾斜ビル";
-// viewEntity.value.daihyoushaPostalcode = "1234567";
-// viewEntity.value.daihyoushaTelephon = "0987654";
-// viewEntity.value.daihyoushaSeinengappi = "昭和25年11月11日";
-// viewEntity.value.daihyoushaAppointmentDate = "平成25年9月9日";
-
-// viewEntity.value.kaikeiSekinnshaNameLast = "会計責任者";
-// viewEntity.value.kaikeiSekinnshaNameFirst = "花子";
-// viewEntity.value.kaikeiSekinnshaJuusho = "三重県山麓市架空町";
-// viewEntity.value.kaikeiSekinnshaJuushoTatemono = "傾斜ビル";
-// viewEntity.value.kaikeiSekinnshaPostalcode = "1234567";
-// viewEntity.value.kaikeiSekinnshaTelephon = "0987654";
-// viewEntity.value.kaikeiSekinnshaSeinengappi = "昭和25年11月11日";
-// viewEntity.value.kaikeiSekinnshaAppointmentDate = "平成25年9月9日";
-
-// viewEntity.value.jimuTantousha1NameLast = "会計責任者代理";
-// viewEntity.value.jimuTantousha1NameFirst = "一郎";
-// viewEntity.value.jimuTantousha1Juusho = "三重県山麓市架空町";
-// viewEntity.value.jimuTantousha1JuushoTatemono = "傾斜ビル";
-// viewEntity.value.jimuTantousha1Postalcode = "1234567";
-// viewEntity.value.jimuTantousha1Telephon = "0987654";
-// viewEntity.value.jimuTantousha1Seinengappi = "昭和25年11月11日";
-// viewEntity.value.jimuTantousha1AppointmentDate = "平成25年9月9日";
-
-// viewEntity.value.jimuTantousha2NameLast = "事務担当者2";
-// viewEntity.value.jimuTantousha2NameFirst = "次郎";
-
-// viewEntity.value.jimuTantousha3NameLast = "事務担当者3";
-// viewEntity.value.jimuTantousha3NameFirst = "三郎";
-
-
-
-
-
-
-
-
-onMounted(() => {
-    // お役所に提出する文書を模しているので常に和暦に変換
-    viewEntity.value.establishDate = getWarekiLong(viewEntity.value.establishDateValueString);
-
-    if (BLANK !== viewEntity.value.daihyoushaNameLast) {
-        viewEntity.value.daihyoushaAppointmentDate = getWarekiLong(viewEntity.value.daihyoushaAppointmentDateValueString);
-        viewEntity.value.daihyoushaSeinengappi = getWarekiLong(viewEntity.value.daihyoushaSeinengappiValueString);
-    }
-    if (BLANK !== viewEntity.value.kaikeiSekinnshaNameLast) {
-        viewEntity.value.kaikeiSekinnshaAppointmentDate = getWarekiLong(viewEntity.value.kaikeiSekinnshaAppointmentDateValueString);
-        viewEntity.value.kaikeiSekinnshaSeinengappi = getWarekiLong(viewEntity.value.kaikeiSekinnshaSeinengappiValueString);
-    }
-    if (BLANK !== viewEntity.value.jimuTantousha1NameLast) {
-        viewEntity.value.jimuTantousha1AppointmentDate = getWarekiLong(viewEntity.value.jimuTantousha1AppointmentDateValueString);
-        viewEntity.value.jimuTantousha1Seinengappi = getWarekiLong(viewEntity.value.jimuTantousha1SeinengappiValueString);
-    }
-});
-
 const todokedesaki: ComputedRef<string> = computed(() => {
-    if (ShuushiDocV5KatsudouKuikiConstants.COMPLEX_PREF === viewEntity.value.katsudouKuikiKbn) {
-        return "総務大臣"; // 総務省管轄
-    } else {
-        return viewEntity.value.prefName + "選挙管理委員会"; // 県選挙管理委員会
-    }
+    return getTodokedesaki(viewEntity.value.katsudouKuikiKbn, viewEntity.value.submissionPrefName);
 });
 
 //国会議員団体用 
@@ -131,8 +77,40 @@ const isKokkaiGiinDantai1Kou: ComputedRef<boolean> =
 const isKokkaiGiinDantai2Kou: ComputedRef<boolean> =
     computed(() => 2 == viewEntity.value.kokkaiGiinDantaiKbn || 3 == viewEntity.value.kokkaiGiinDantaiKbn);
 
-const umuShikinAri: ComputedRef<boolean> = computed(() => 1 === viewEntity.value.umuShikinKanrenDantai);
-const umuShikinNashi: ComputedRef<boolean> = computed(() => 0 === viewEntity.value.umuShikinKanrenDantai);
+const umuShikinNashi: ComputedRef<boolean> = computed(() => !viewEntity.value.umuHaveShibu);
+
+const kokki19Jou1KouKoushoku: ComputedRef<string> = computed(() => {
+    // 国会議員団体でない場合は空文字
+    if (1 === viewEntity.value.kokkaiGiinDantaiKbn || 3 === viewEntity.value.kokkaiGiinDantaiKbn) {
+        return viewEntity.value.politician1GiinShubetsuString + "・" + viewEntity.value.politician1GenshokuKouhoString;
+    }
+    return BLANK;
+});
+
+const kokki19Jou2KouKoushoku: ComputedRef<string> = computed(() => {
+    // 国会議員団体でない場合は空文字
+    if (2 === viewEntity.value.kokkaiGiinDantaiKbn || 3 === viewEntity.value.kokkaiGiinDantaiKbn) {
+        return viewEntity.value.politician1GiinShubetsuString + "・" + viewEntity.value.politician1GenshokuKouhoString;
+    }
+    return BLANK;
+});
+
+
+const kokki19Jou2KouNameKana: ComputedRef<string> = computed(() => {
+    // 国会議員団体でない場合は空文字
+    if (2 === viewEntity.value.kokkaiGiinDantaiKbn || 3 === viewEntity.value.kokkaiGiinDantaiKbn) {
+        return viewEntity.value.politician1NameKana;
+    }
+    return BLANK;
+});
+
+const kokki19Jou2KouName: ComputedRef<string> = computed(() => {
+    // 国会議員団体でない場合は空文字
+    if (2 === viewEntity.value.kokkaiGiinDantaiKbn || 3 === viewEntity.value.kokkaiGiinDantaiKbn) {
+        return viewEntity.value.politician1Name1 + "　" + viewEntity.value.politician1Name2;
+    }
+    return BLANK;
+});
 
 </script>
 <template>
@@ -221,9 +199,10 @@ const umuShikinNashi: ComputedRef<boolean> = computed(() => 0 === viewEntity.val
                     <tr>
                         <th>主たる事務所の所在地</th>
                         <td colspan="4">
-                            郵便番号 <br>
+                            郵便番号 {{ viewEntity.jimushoPostalcode1 }} -{{ viewEntity.jimushoPostalcode2 }} <br>
                             {{ viewEntity.jimushoJusho }}<br>{{ viewEntity.jimushoJushoTatemono }}<br>
-                            電話番号 <br>
+                            電話番号 {{ viewEntity.jimushoPhon1 }} -{{ viewEntity.jimushoPhon2 }} -{{
+                                viewEntity.jimushoPhon3 }}
                         </td>
                     </tr>
                     <tr>
@@ -310,19 +289,19 @@ const umuShikinNashi: ComputedRef<boolean> = computed(() => 0 === viewEntity.val
                     </tr>
                     <tr>
                         <th>支部の有無</th>
-                        <td><input type="checkbox" v-model="umuShikinAri" disabled="true">有<br><input type="checkbox"
-                                v-model="umuShikinNashi" disabled="true">無 </td>
+                        <td><input type="checkbox" v-model="viewEntity.umuHaveShibu" disabled="true">有<br><input
+                                type="checkbox" v-model="umuShikinNashi" disabled="true">無 </td>
                         <th>課税上の優遇措置の適用関係の有無</th>
-                        <td colspan="2"><input type="checkbox">有<br><input type="checkbox">無 </td>
+                        <td colspan="2"><input type="checkbox" v-model="sozeiTokubetsuSochi" disabled="true">有<br><input
+                                type="checkbox" v-model="sozeiTokubetsuSochiNashi" disabled="true">無 </td>
                     </tr>
                     <tr>
                         <th rowspan="2" colspan="2">政治資金規正法第1 9 条の７第１項第１号に係る国会議員関係政治団体</th>
-                        <td colspan="3">{{ viewEntity.politician1GiinShubetsuString }}・{{
-                            viewEntity.politician1GenshokuKouhoString }}</td>
+                        <td colspan="3">代表者である公職の候補者に係る公職の種類</td>
                     </tr>
                     <tr>
                         <td colspan="3">
-                            代表者の公職の種類
+                            {{ kokki19Jou1KouKoushoku }}
                         </td>
                     </tr>
 
@@ -334,12 +313,11 @@ const umuShikinNashi: ComputedRef<boolean> = computed(() => 0 === viewEntity.val
 
                     <tr>
                         <td>
-                            {{ viewEntity.politician1NameKana }}<br>
-                            {{ viewEntity.politician1Name1 + "　" + viewEntity.politician1Name2 }}
+                            {{ kokki19Jou2KouNameKana }}<br>
+                            {{ kokki19Jou2KouName }}
                         </td>
                         <td colspan="2">
-                            {{ viewEntity.politician1GiinShubetsuString }}・{{
-                                viewEntity.politician1GenshokuKouhoString }}
+                            {{ kokki19Jou2KouKoushoku }}
                         </td>
                     </tr>
                 </tbody>

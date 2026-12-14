@@ -316,6 +316,7 @@ function recieveCancel() {
             {{ searchDto.tableYear }}
         </div>
     </div>
+    
     <div class="one-line">
         <div class="left-area">
             日付
