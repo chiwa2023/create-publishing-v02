@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
-import { InputTantoushaDto, type InputTantoushaDtoInterface } from '../../dto/establish/inputTantoushaDto';
+import { type InputTantoushaDtoInterface } from '../../dto/establish/inputTantoushaDto';
 import { KanrenshaPersonDto, KanrenshaPersonMasterEntity, SearchKanrenshaPerson, type KanrenshaPersonDtoInterface, type KanrenshaPersonMasterEntityInterface } from 'seijishikin-jp-normalize_common-tool';
 
 //props,emit
@@ -8,7 +8,7 @@ const props = defineProps<{ editDto: InputTantoushaDtoInterface }>();
 const emits = defineEmits(["sendTantoushaInterface"]);
 
 // よく使う定数
-const BLANK: string = "";
+// const BLANK: string = "";
 // const INIT_NUMBER: number = 0;
 const INIT_BOOLEAN: boolean = false;
 // const SERVER_STATUS_OK: number = 200;
@@ -33,15 +33,16 @@ const tantoushaDto: ComputedRef<InputTantoushaDtoInterface> = computed(() => pro
 
 const isPersonSearch: Ref<boolean> = ref(INIT_BOOLEAN);
 
-function onPersonSearch() {
+// function onPersonSearch() {
 
-    isPersonSearch.value = true;
-}
+//     isPersonSearch.value = true;
+// }
 
 const masterEntity: Ref<KanrenshaPersonMasterEntityInterface> = ref(new KanrenshaPersonMasterEntity());
 
 function recievePersonInterface(selectedEntity: KanrenshaPersonMasterEntityInterface) {
     // TODO 選択された関連者から全データを取り直し
+    console.log(selectedEntity);
 
     const editPersonDto: Ref<KanrenshaPersonDtoInterface> = ref(new KanrenshaPersonDto());
     editPersonDto.value.personKanrenshaCode = "1-234abcd";

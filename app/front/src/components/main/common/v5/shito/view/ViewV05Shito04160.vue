@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { Sheet0804Dto, ShuushiDocV5ReciptChounanConstants, ShuushiDocV5YoushikiEdaOutcomeKeihiConstants, ShuushiDocV5YoushikiKbnConstants, type Sheet0804DtoInterface } from 'seijishikin-jp-normalize';
+import { Sheet0804Dto, ShuushiDocV5ReciptChounanConstants, ShuushiDocV5YoushikiKbnConstants, type Sheet0804DtoInterface } from 'seijishikin-jp-normalize';
 import { onMounted, ref, type Ref } from 'vue';
 import getKingakuString from '../../../../utils/getKingakuString.ts';
 import { useRoute } from 'vue-router';

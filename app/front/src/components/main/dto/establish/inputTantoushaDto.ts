@@ -48,9 +48,7 @@ class InputTantoushaDto implements InputTantoushaDtoInterface {
     phon3: string;
 
     constructor() {
-        const INIT_NUMBER: number = 0;
         const INIT_STRING: string = "";
-        const INIT_BOOLEAN: boolean = false;
 
         this.personKanrenshaCode = INIT_STRING;
         this.personNameLast = INIT_STRING;

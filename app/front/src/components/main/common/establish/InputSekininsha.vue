@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
-import { InputPersonName, InputPersonNameDto, KanrenshaPersonDto, KanrenshaPersonMasterEntity, SearchKanrenshaPerson, type InputPersonNameDtoInterface, type KanrenshaPersonDtoInterface, type KanrenshaPersonMasterEntityInterface } from 'seijishikin-jp-normalize_common-tool';
-import { computed, onMounted, ref, toRaw, watch, type ComputedRef, type Ref } from 'vue';
-import { InputSekininshaDto, type InputSekininshaDtoInterface } from '../../dto/establish/inputSekininshaDto';
+import { KanrenshaPersonDto, KanrenshaPersonMasterEntity, SearchKanrenshaPerson, type KanrenshaPersonDtoInterface, type KanrenshaPersonMasterEntityInterface } from 'seijishikin-jp-normalize_common-tool';
+import { computed, ref, type ComputedRef, type Ref } from 'vue';
+import { type InputSekininshaDtoInterface } from '../../dto/establish/inputSekininshaDto';
 
 // props,emit
 const props = defineProps<{ editDto: InputSekininshaDtoInterface }>();
@@ -33,14 +33,16 @@ const sekininshaDto: ComputedRef<InputSekininshaDtoInterface> = computed(() => p
 
 const isPersonSearch: Ref<boolean> = ref(INIT_BOOLEAN);
 
-function onPersonSearch() {
-    isPersonSearch.value = true;
-}
+// function onPersonSearch() {
+//     isPersonSearch.value = true;
+// }
 
 
 const masterEntity: Ref<KanrenshaPersonMasterEntityInterface> = ref(new KanrenshaPersonMasterEntity());
 function recievePersonInterface(selectedEntity: KanrenshaPersonMasterEntityInterface) {
+
     // TODO 選択された関連者から全データを取り直し
+    console.log(selectedEntity);
 
     const editPersonDto: Ref<KanrenshaPersonDtoInterface> = ref(new KanrenshaPersonDto());
     editPersonDto.value.personKanrenshaCode = "1-234abcd";

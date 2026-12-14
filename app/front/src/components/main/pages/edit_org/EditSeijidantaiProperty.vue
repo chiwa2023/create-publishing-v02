@@ -50,7 +50,7 @@ const orgAccessDto: Ref<InputAccessDtoInterface> = ref(new InputAccessDto())
 onMounted(() => {
 
     // TODO back側から前回データ呼び出し処理
-    const mockEntity:SeijidantaiMasterEntityInterface = mockGetSeijidantaiMaster()
+    const mockEntity: SeijidantaiMasterEntityInterface = mockGetSeijidantaiMaster()
 
     // 異動届には提出前データが必要なのでディープコピーで手元に残す
     editEntity.value = mockEntity;
@@ -99,13 +99,14 @@ function onCancel() {
 function onSave() {
     alert("政治団体更新");
 
-    // 関連者に変更がある場合は関連者backにも編子を入れる必要がある
+    // 関連者に変更がある場合は関連者backにも変更を入れる必要がある
     const kanrenshaDto = createKanrenshaSeijidantaiDto(
         editEntity.value,
         orgNameDto.value,
         orgAddressDto.value,
         orgAccessDto.value
     );
+    alert(JSON.stringify(kanrenshaDto));
 
     // その他の報告書作成にはeditEntityを投げて修正
 

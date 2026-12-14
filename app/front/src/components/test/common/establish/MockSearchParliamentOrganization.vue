@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { computed, ref, watch, type ComputedRef, type Ref } from 'vue';
+import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { MessageConstants, SelectOptionStringDto, type SelectOptionStringDtoInterface } from 'seijishikin-jp-normalize_common-tool';
 import { ShuushiDocV5KokkaiGiinShubestuConstants } from 'seijishikin-jp-normalize';
 import { ParliamentOrganizationDto, type ParliamentOrganizationDtoInterface } from '../../../main/dto/establish/parliamentOrganizationDto';
@@ -50,7 +50,7 @@ const digitlgcode: ComputedRef<number> = computed(() => {
 });
 
 function onPrefSearch() {
-    if(!props.isCity){
+    if (!props.isCity) {
         prefOptions.value.push(createDto("00", "全国区"));
     }
 

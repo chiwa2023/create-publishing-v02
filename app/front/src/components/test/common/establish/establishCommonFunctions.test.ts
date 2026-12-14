@@ -106,7 +106,7 @@ describe('establish common functions test', () => {
             entity.jimuTantousha1NameLast = '事務';
             entity.jimuTantousha1NameFirst = '三郎';
             entity.jimuTantousha1Telephon = '03-1234-5678';
-            entity.dantaiKbn = 1;
+            entity.dantaiKbn = "01";
             entity.katsudouKuikiKbn = 2;
             entity.politician1Name1 = '政治家';
             entity.politician1Name2 = '花子';
@@ -150,20 +150,20 @@ describe('establish common functions test', () => {
             entity.kaikeiSekinnshaNameLast = '会計';
             entity.kaikeiSekinnshaNameFirst = '花子';
             entity.poliOrgNo = 'POLI-123';
-            entity.dantaiKbn = 5;
+            entity.dantaiKbn = "05";
 
             const nameDto = new InputOrgNameDto();
             nameDto.orgName = '政治団体A';
             const addressDto = new InputAddressDto();
             addressDto.addressPostal = '東京都千代田区';
             const accessDto = new InputAccessDto();
-            accessDto.tel1 = '03';
+            accessDto.phon1 = '03';
 
             const dto = createKanrenshaSeijidantaiDto(entity, nameDto, addressDto, accessDto);
 
             expect(dto.inputOrgNameDto.orgName).toBe('政治団体A');
             expect(dto.inputAddressDto.addressPostal).toBe('東京都千代田区');
-            expect(dto.inputAccessDto.tel1).toBe('03');
+            expect(dto.inputAccessDto.phon1).toBe('03');
             expect(dto.orgDelegateLeastDto.personKanrenshaCode).toBe('rep-code-001');
             expect(dto.orgDelegateLeastDto.personName).toBe('代表太郎');
             expect(dto.accounrMgrLeastDto.personKanrenshaCode).toBe('mgr-code-001');

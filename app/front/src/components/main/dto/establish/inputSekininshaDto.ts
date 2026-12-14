@@ -85,9 +85,7 @@ class InputSekininshaDto implements InputSekininshaDtoInterface {
     appointmentDateValueString: string;
 
     constructor() {
-        const INIT_NUMBER: number = 0;
         const INIT_STRING: string = "";
-        const INIT_BOOLEAN: boolean = false;
         const INIT_DATE: string = convertDateText(new Date());
 
         this.personKanrenshaCode = INIT_STRING;
