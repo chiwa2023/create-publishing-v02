@@ -1,12 +1,14 @@
 ﻿<script setup lang="ts">
-import { computed, ref, toRaw, watch, type ComputedRef, type Ref } from 'vue';
+import { computed, onMounted, ref, toRaw, watch, type ComputedRef, type Ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { BalancesheetOutcomeV05BaseEntity, type BalancesheetOutcomeV05BaseEntityInterface } from '../../../../entity/balancesheetOutcomeV05BaseEntity';
 import { AllSheet0715ExpenseDto, Row071415OrdinaryExpensesDto, RowShitoCoreDto, Sheet071505PartyHostingFeeDto, Sheet0804Dto, ShuushiDocV5KoufukinShishutsuConstants, ShuushiDocV5ReciptChounanConstants, ShuushiDocV5YoushikiKbnConstants, type AllSheet0715ExpenseDtoInterface, type Row071415OrdinaryExpensesDtoInterface, type RowShitoCoreDtoInterface, type Sheet071505PartyHostingFeeDtoInterface, type Sheet0804DtoInterface } from 'seijishikin-jp-normalize';
-import { MessageConstants, MessageView, SelectOptionNumberDto, type SelectOptionNumberDtoInterface } from 'seijishikin-jp-normalize_common-tool';
+import { getErrorUniqueIdMessage, MessageConstants, MessageView, SelectOptionNumberDto, type SelectOptionNumberDtoInterface } from 'seijishikin-jp-normalize_common-tool';
 import KingakuView from '../../../kingaku/KingakuView.vue';
 import RoutePathConstants from '../../../../../../routePathConstants.ts';
 import getKingakuString from '../../../../utils/getKingakuString.ts';
+import type { KeizokujigyouOptionDtoInterface } from '../../../../dto/keizokujigyou/keizokujigyouOptionDto.ts';
+import mockGetJigyouList from '../../../../../test/pages/keizokujigyou/mockGetJigyouList.ts';
 
 
 //props,emit
@@ -40,6 +42,19 @@ const message: Ref<string> = ref(BLANK);
 const hasKoufukin: Ref<boolean> = ref(false);
 
 const editEntity: Ref<BalancesheetOutcomeV05BaseEntityInterface> = ref(new BalancesheetOutcomeV05BaseEntity());
+
+// 事業リスト
+const bussinessList: Ref<KeizokujigyouOptionDtoInterface[]> = ref([]);
+onMounted(() => {
+    // 選択できる継続事業を様式番号でフィルタ
+    bussinessList.value = mockGetJigyouList()
+        .filter((e) => getTypeShishutsu(e.keizokuJigyouType) === "15_5");
+});
+// 事業タイプの支出部分を抜き出し
+function getTypeShishutsu(type: string): string {
+    return type.split("-")[1];
+}
+
 
 const isDataKoufukin: ComputedRef<boolean> = computed(() => {
     // 交付金の収入がない場合
@@ -204,6 +219,17 @@ function onForceKoufukin() {
 
 const kanrenshaName: ComputedRef<string> = computed(() => editEntity.value.kanrenshaName + " (" + editEntity.value.kanrenshaCode + ")");
 
+function onJigyouChange() {
+    const tmpDto: KeizokujigyouOptionDtoInterface | undefined = bussinessList.value.filter((e) => e.value === editEntity.value.keizokuJigyouCode)[0];
+    if (undefined === tmpDto) {
+        infoLevel.value = MessageConstants.LEVEL_ERROR;
+        messageType.value = MessageConstants.VIEW_OK;
+        message.value = getErrorUniqueIdMessage(editEntity.value.keizokuJigyouCode);
+    } else {
+        editEntity.value.keizokuJigyouName = tmpDto.text;
+        editEntity.value.keizokuJigyouType = tmpDto.keizokuJigyouType;
+    }
+}
 </script>
 <template>
     <h3>政治資金収支報告書編集 {{ ShuushiDocV5YoushikiKbnConstants.SEIJIKATSUDOUHI_TEXT }}</h3><br>
@@ -223,6 +249,17 @@ const kanrenshaName: ComputedRef<string> = computed(() => editEntity.value.kanre
         </div>
         <div class="right-area">
             <input type="text" v-model="editEntity.himoku">
+        </div>
+    </div>
+
+        <div class="one-line">
+        <div class="left-area">
+            継続事業
+        </div>
+        <div class="right-area">
+            <select v-model="editEntity.keizokuJigyouCode" @change="onJigyouChange">
+                <option v-for="dto in bussinessList" :value="dto.value">{{ dto.text }}</option>
+            </select>
         </div>
     </div>
 

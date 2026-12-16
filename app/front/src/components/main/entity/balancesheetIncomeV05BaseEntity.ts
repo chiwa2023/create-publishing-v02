@@ -11,6 +11,15 @@ interface BalancesheetIncomeV05BaseEntityInterface {
     /** 様式枝区分項目 */
     youshikiEdaKbn: number;
 
+    /** 継続事業コード */
+    keizokuJigyouCode: string;
+
+    /** 継続事業名称 */
+    keizokuJigyouName: string;
+
+    /** 継続事業種類 */
+    keizokuJigyouType: string;
+
     /** 金額 */
     kingaku: number;
 
@@ -74,6 +83,15 @@ class BalancesheetIncomeV05BaseEntity implements BalancesheetIncomeV05BaseEntity
 
     /** 様式枝区分項目 */
     youshikiEdaKbn: number;
+    
+    /** 継続事業コード */
+    keizokuJigyouCode: string;
+
+    /** 継続事業名称 */
+    keizokuJigyouName: string;
+
+    /** 継続事業種類 */
+    keizokuJigyouType: string;
 
     /** 金額 */
     kingaku: number;
@@ -139,6 +157,9 @@ class BalancesheetIncomeV05BaseEntity implements BalancesheetIncomeV05BaseEntity
         this.tableYear = INIT_NUMBER;
         this.youshikiKbn = INIT_NUMBER;
         this.youshikiEdaKbn = INIT_NUMBER;
+        this.keizokuJigyouCode = INIT_STRING;
+        this.keizokuJigyouName = INIT_STRING;
+        this.keizokuJigyouType = INIT_STRING;
         this.kingaku = INIT_NUMBER;
         this.accrualDate = INIT_STRING;
         this.accrualDateValueString = INIT_DATE;

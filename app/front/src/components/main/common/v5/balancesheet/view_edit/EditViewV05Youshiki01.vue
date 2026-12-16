@@ -577,7 +577,8 @@ function alertHasShibu() {
     </EditYoushiki01DietAndFunds>
 
     <!-- 団体規約 -->
-    <EditYoushiki01Kiyaku :edit-entity="editEntity" :disable-purpose-edit="disablePurposeEdit" :is-use-input="!isUseInput">
+    <EditYoushiki01Kiyaku :edit-entity="editEntity" :disable-purpose-edit="disablePurposeEdit"
+        :is-use-input="!isUseInput">
     </EditYoushiki01Kiyaku>
 
     <!-- メッセージ -->

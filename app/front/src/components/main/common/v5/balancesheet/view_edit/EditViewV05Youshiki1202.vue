@@ -1,10 +1,13 @@
 ﻿<script setup lang="ts">
-import { computed, ref, toRaw, watch, type ComputedRef, type Ref } from 'vue';
+import { computed, onMounted, ref, toRaw, watch, type ComputedRef, type Ref } from 'vue';
 import { BalancesheetIncomeV05BaseEntity, type BalancesheetIncomeV05BaseEntityInterface } from '../../../../entity/balancesheetIncomeV05BaseEntity.ts';
 import { AllSheet0712PartyMediationDto, Row070812MediationDto, Sheet071202MediationPartyGroupDto, ShuushiDocV5YoushikiEdaIncomeConstants, ShuushiDocV5YoushikiKbnConstants, type AllSheet0712PartyMediationDtoInterface, type Row070812MediationDtoInterface, type Sheet071202MediationPartyGroupDtoInterface } from 'seijishikin-jp-normalize';
 import RoutePathConstants from '../../../../../../routePathConstants.ts';
 import { useRouter } from 'vue-router';
 import KingakuView from '../../../kingaku/KingakuView.vue';
+import type { KeizokujigyouOptionDtoInterface } from '../../../../dto/keizokujigyou/keizokujigyouOptionDto.ts';
+import mockGetJigyouList from '../../../../../test/pages/keizokujigyou/mockGetJigyouList.ts';
+import { getErrorUniqueIdMessage, MessageConstants, MessageView } from 'seijishikin-jp-normalize_common-tool';
 
 //props,emit
 const props = defineProps<{ entity: BalancesheetIncomeV05BaseEntityInterface, index: number }>();
@@ -20,12 +23,12 @@ const BLANK: string = "";
 // メッセージ表示定数
 // const INQUIRE_FLG: boolean = false;
 // const ERR_MESS_ONLY: boolean = true;
-// const MESS_PAGE_NAME: string = "フロア郵便番号追加";
-// const INIT_CALLER: string = "no branch";
-// const infoLevel: Ref<number> = ref(MessageConstants.LEVEL_NONE);
-// const messageType: Ref<number> = ref(MessageConstants.VIEW_NONE);
-// const caller: Ref<string> = ref(INIT_CALLER);
-// const message: Ref<string> = ref(BLANK);
+const MESS_PAGE_NAME: string = "収入パーティあっせん(12)・企業団体編集";
+const INIT_CALLER: string = "no branch";
+const infoLevel: Ref<number> = ref(MessageConstants.LEVEL_NONE);
+const messageType: Ref<number> = ref(MessageConstants.VIEW_NONE);
+const caller: Ref<string> = ref(INIT_CALLER);
+const message: Ref<string> = ref(BLANK);
 
 // Paging
 // const pageNumber: Ref<number> = ref(INIT_NUMBER);
@@ -39,6 +42,16 @@ const startDate: Ref<string> = ref(tableYear.value + "-01-01");
 const endDate: Ref<string> = ref(tableYear.value + "-12-31");
 
 const editEntity: Ref<BalancesheetIncomeV05BaseEntityInterface> = ref(new BalancesheetIncomeV05BaseEntity());
+
+// 事業リスト
+const bussinessList: Ref<KeizokujigyouOptionDtoInterface[]> = ref([]);
+onMounted(() => {
+    // 選択できる継続事業を様式番号でフィルタ
+    bussinessList.value = mockGetJigyouList()
+        .filter((e) => e.keizokuJigyouType.startsWith(String(ShuushiDocV5YoushikiKbnConstants.PARTY_ASSEN)));
+});
+
+
 watch(
     () => props.entity,
     (newEntity) => {
@@ -110,6 +123,23 @@ function onPreview() {
 }
 
 const kifusha: ComputedRef<string> = computed(() => editEntity.value.kanrenshaName + "(" + editEntity.value.kanrenshaCode + ")");
+
+function onJigyouChange() {
+    const tmpDto: KeizokujigyouOptionDtoInterface | undefined = bussinessList.value.filter((e) => e.value === editEntity.value.keizokuJigyouCode)[0];
+    if (undefined === tmpDto) {
+        infoLevel.value = MessageConstants.LEVEL_ERROR;
+        messageType.value = MessageConstants.VIEW_OK;
+        message.value = getErrorUniqueIdMessage(editEntity.value.keizokuJigyouCode);
+    } else {
+        editEntity.value.keizokuJigyouName = tmpDto.text;
+        editEntity.value.keizokuJigyouType = tmpDto.keizokuJigyouType;
+    }
+}
+function recieveSubmit() {
+    // 非表示
+    infoLevel.value = 0;
+    messageType.value = 0;
+}
 </script>
 <template>
     <h3>政治資金収支報告書編集 {{ ShuushiDocV5YoushikiKbnConstants.PARTY_ASSEN_TEXT }} {{
@@ -121,6 +151,17 @@ const kifusha: ComputedRef<string> = computed(() => editEntity.value.kanrenshaNa
         </div>
         <div class="right-area">
             {{ editEntity.accrualDateValueString }}
+        </div>
+    </div>
+
+    <div class="one-line">
+        <div class="left-area">
+            継続事業
+        </div>
+        <div class="right-area">
+            <select v-model="editEntity.keizokuJigyouCode" @change="onJigyouChange">
+                <option v-for="dto in bussinessList" :value="dto.value">{{ dto.text }}</option>
+            </select>
         </div>
     </div>
 
@@ -221,6 +262,15 @@ const kifusha: ComputedRef<string> = computed(() => editEntity.value.kanrenshaNa
         <button class="footer-button left-space" @click="onCancel">キャンセル</button>
         <button class="footer-button left-space" @click="onSave">送信</button>
     </div>
+
+
+    <!-- メッセージ -->
+    <div class="overMessage" v-if="messageType !== MessageConstants.VIEW_NONE">
+        <MessageView :info-level="infoLevel" :message-type="messageType" :title="MESS_PAGE_NAME" :message="message"
+            :caller="caller" @send-submit="recieveSubmit">
+        </MessageView>
+    </div>
+
 
 </template>
 <style scoped></style>

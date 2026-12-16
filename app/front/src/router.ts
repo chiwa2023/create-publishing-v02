@@ -96,8 +96,9 @@ const routes = [
     { path: RoutePathConstants.PAGE_EDIT_KANRENSHA_ATTRIBUTE, name: "EditKanrenshaAttribute", component: () => import("./components/main/pages/kanrensha_attribute/EditKanrenshaAttribute.vue") },
 
     /** 継続事業 */
-    { path: RoutePathConstants.PAGE_UPDATE_KEIZOKU_MEISAI, name: "EditKeizokujigyou", component: () => import("./components/main/pages/keizokujigyou/EditKeizokujigyou.vue") },
-    { path: RoutePathConstants.PAGE_EDIT_KEIZOKU_MASTER, name: "UpdateJigyouMeisai", component: () => import("./components/main/pages/keizokujigyou/UpdateJigyouMeisai.vue") },
+    { path: RoutePathConstants.PAGE_UPDATE_KEIZOKU_MEISAI, name: "UpdateJigyouMeisai", component: () => import("./components/main/pages/keizokujigyou/UpdateJigyouMeisai.vue") },
+    { path: RoutePathConstants.PAGE_EDIT_KEIZOKU_MASTER, name: "EditJIgyouMaster", component: () => import("./components/main/pages/keizokujigyou/EditJIgyouMaster.vue") },
+    { path: RoutePathConstants.PAGE_EDIT_KEIZOKU_MEISAII, name: "EditKeizokujigyou", component: () => import("./components/main/pages/keizokujigyou/EditKeizokujigyou.vue") },
 
     /** 支出処理補助 */
     { path: RoutePathConstants.PAGE_PAYMENT_SUPPORT, name: "PaymentSupport", component: () => import("./components/main/pages/payment_support/PaymentSupport.vue") },

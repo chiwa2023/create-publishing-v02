@@ -113,6 +113,7 @@ export default class RoutePathConstants {
 
     /** 継続事業マスタ修正 */
     static readonly PAGE_EDIT_KEIZOKU_MASTER: string = this.BASE_PATH + "/edit-keizoku-jigyou-master";
+    static readonly PAGE_EDIT_KEIZOKU_MEISAII: string = this.BASE_PATH + "/edit-keizoku-jigyou-meisai";
 
     /** 支出処理補助 */
     static readonly PAGE_PAYMENT_SUPPORT: string = this.BASE_PATH + "/patment-support";

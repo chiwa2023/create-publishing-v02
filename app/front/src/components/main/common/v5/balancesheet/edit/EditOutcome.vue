@@ -237,13 +237,23 @@ function recieveYoushikiKbnInterface(youshikiKbn: number, youshikiKbnEda: number
         else {
             tmpEntity.youshikiEdaKbn = youshikiKbnEda;
         }
+
+        // 指定した様式区分と継続事業が異なる場合は継続事業を初期化
+        const shishtsuType: string = tmpEntity.keizokuJigyouType.split("-")[1];
+        const typeData: string[] = shishtsuType.split("_");
+        const oya: number = parseInt(typeData[0]);
+        const eda: number = parseInt(typeData[1]);
+        if (oya !== tmpEntity.youshikiKbn || eda !== tmpEntity.youshikiEdaKbn) {
+            tmpEntity.keizokuJigyouCode = BLANK;
+            tmpEntity.keizokuJigyouName = BLANK;
+            tmpEntity.keizokuJigyouType = BLANK;
+        }
         tmpEntity.isEditRequire = true;
     } else {
         infoLevel.value = MessageConstants.LEVEL_ERROR;
         messageType.value = MessageConstants.VIEW_OK;
         message.value = getErrorUniqueIdMessage(index);
     }
-
 }
 const disableKanrenshaSelect = (tmpEntity: BalancesheetOutcomeV05BaseEntityInterface): boolean => {
     // 交付金の支出(16)では様式枝区分を使用しない
@@ -349,6 +359,7 @@ function recieveCancel() {
                     <th>日付</th>
                     <th>様式番号</th>
                     <th>小分類</th>
+                    <th>継続事業</th>
                     <th>項目</th>
                     <th>金額</th>
                     <th>出金先</th>
@@ -365,6 +376,8 @@ function recieveCancel() {
                         </YoushikiKbnOutcomeSelect>
                     </td>
                     <td>{{ editEntity.himoku }}</td>
+                    <td><span v-if="BLANK !== editEntity.keizokuJigyouCode"> ({{ editEntity.keizokuJigyouCode }})<br> {{
+                        editEntity.keizokuJigyouName }}</span></td>
                     <td>{{ editEntity.itemName }}</td>
                     <td>
                         <KingakuView :kingaku="editEntity.kingaku" :index="index" @send-kingaku="recieveKingaku">

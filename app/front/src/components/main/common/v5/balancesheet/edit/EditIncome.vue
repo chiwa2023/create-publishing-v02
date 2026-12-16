@@ -100,6 +100,15 @@ function recieveYoushikiKbnInterface(youshikiKbn: number, youshikiKbnEda: number
                 tmpEntity.kanrenshaKbn = tmpEntity.youshikiEdaKbn;
             }
         }
+
+        // 指定した様式区分と継続事業が異なる場合は継続事業を初期化
+        if (!tmpEntity.keizokuJigyouType.startsWith(String(youshikiKbn))) {
+            tmpEntity.keizokuJigyouCode = BLANK;
+            tmpEntity.keizokuJigyouName = BLANK;
+            tmpEntity.keizokuJigyouType = BLANK;
+        }
+
+
         tmpEntity.isEditRequire = true;
     } else {
         infoLevel.value = MessageConstants.LEVEL_ERROR;
@@ -316,7 +325,7 @@ function recieveCancel() {
             {{ searchDto.tableYear }}
         </div>
     </div>
-    
+
     <div class="one-line">
         <div class="left-area">
             日付
@@ -388,6 +397,7 @@ function recieveCancel() {
                 <tr>
                     <th>日付</th>
                     <th>様式番号</th>
+                    <th>継続事業</th>
                     <th>項目</th>
                     <th>金額</th>
                     <th>入金元(関連者)</th>
@@ -402,6 +412,8 @@ function recieveCancel() {
                             :youshiki-kbn-eda="editEntity.youshikiEdaKbn" :index="index"
                             @send-youshiki-kbn-interface="recieveYoushikiKbnInterface"></YoushikiKbnIncomeSelect>
                     </td>
+                    <td><span v-if="BLANK !== editEntity.keizokuJigyouCode"> ({{ editEntity.keizokuJigyouCode }})<br> {{
+                        editEntity.keizokuJigyouName }}</span></td>
                     <td>{{ editEntity.itemName }}</td>
                     <td>
                         <KingakuView :kingaku="editEntity.kingaku" :index="index" @send-kingaku="recieveKingaku">
@@ -434,7 +446,7 @@ function recieveCancel() {
                     </td>
                     <td><button>参照</button></td>
                     <td><button @click="onEdit(editEntity, index)">編集{{ convertRequiredString(editEntity.isEditRequire)
-                            }}</button>
+                    }}</button>
                     </td>
                 </tr>
             </tbody>
