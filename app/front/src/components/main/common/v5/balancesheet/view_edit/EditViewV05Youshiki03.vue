@@ -5,7 +5,7 @@ import { AllSheet0703JournalAndOtherDto, Row070300JournalAndOtherDto, ShuushiDoc
 import RoutePathConstants from '../../../../../../routePathConstants';
 import { useRouter } from 'vue-router';
 import KingakuView from '../../../kingaku/KingakuView.vue';
-import { getErrorUniqueIdMessage, MessageConstants, MessageView, type SelectOptionStringDtoInterface } from 'seijishikin-jp-normalize_common-tool';
+import { getErrorUniqueIdMessage, MessageConstants, MessageView } from 'seijishikin-jp-normalize_common-tool';
 import mockGetJigyouList from '../../../../../test/pages/keizokujigyou/mockGetJigyouList.ts';
 import type { KeizokujigyouOptionDtoInterface } from '../../../../dto/keizokujigyou/keizokujigyouOptionDto.ts';
 

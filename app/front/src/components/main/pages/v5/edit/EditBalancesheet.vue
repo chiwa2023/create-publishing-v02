@@ -7,7 +7,7 @@ import EditRealEstate from '../../../common/v5/balancesheet/edit/EditRealEstate.
 
 
 // よく使う定数
-const BLANK: string = "";
+// const BLANK: string = "";
 // const INIT_NUMBER: number = 0;
 // const INIT_BOOLEAN: boolean = false;
 // const SERVER_STATUS_OK: number = 200;

@@ -32,7 +32,7 @@ const selectedCity: Ref<string> = ref(BLANK);
 const prefOptions: Ref<SelectOptionStringDtoInterface[]> = ref([]);
 const cityOptions: Ref<SelectOptionStringDtoInterface[]> = ref([]);
 
-const isLocal: ComputedRef<boolean> = computed(() => giinTypeLocal === giinType.value);
+// const isLocal: ComputedRef<boolean> = computed(() => giinTypeLocal === giinType.value);
 
 const giinTypeLocal: number = 3;
 const giinType: Ref<number> = ref(giinTypeLocal);

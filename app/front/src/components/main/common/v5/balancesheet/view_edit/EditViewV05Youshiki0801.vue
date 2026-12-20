@@ -21,8 +21,8 @@ const BLANK: string = "";
 // const SERVER_STATUS_ERROR: number = 400;
 // const SEARCH_LIMIT: number = 20;
 // メッセージ表示定数
-const INQUIRE_FLG: boolean = false;
-const ERR_MESS_ONLY: boolean = true;
+// const INQUIRE_FLG: boolean = false;
+// const ERR_MESS_ONLY: boolean = true;
 const MESS_PAGE_NAME: string = "収入寄付あっせん(8)・個人編集";
 const INIT_CALLER: string = "no branch";
 const infoLevel: Ref<number> = ref(MessageConstants.LEVEL_NONE);

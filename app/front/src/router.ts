@@ -96,6 +96,8 @@ const routes = [
 
     /** 関連者追加属性 */
     { path: RoutePathConstants.PAGE_EDIT_KANRENSHA_ATTRIBUTE, name: "EditKanrenshaAttribute", component: () => import("./components/main/pages/kanrensha_attribute/EditKanrenshaAttribute.vue") },
+    /** 自団体追加属性 */
+    { path: RoutePathConstants.PAGE_EDIT_SEIJIDANTAI_ATTRIBUTE, name: "EditSeijidantaiAttribute", component: () => import("./components/main/pages/seijidanatai_attribute/EditSeijidantaiAttribute.vue") },
 
     /** 継続事業 */
     { path: RoutePathConstants.PAGE_UPDATE_KEIZOKU_MEISAI, name: "UpdateJigyouMeisai", component: () => import("./components/main/pages/keizokujigyou/UpdateJigyouMeisai.vue") },

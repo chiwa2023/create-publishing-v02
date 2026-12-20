@@ -107,6 +107,8 @@ export default class RoutePathConstants {
 
     /** 関連者追加属性 */
     static readonly PAGE_EDIT_KANRENSHA_ATTRIBUTE: string = this.BASE_PATH + "/edit-kanrensha-attribute";
+    /** 自団体追加属性 */
+    static readonly PAGE_EDIT_SEIJIDANTAI_ATTRIBUTE: string = this.BASE_PATH + "/edit-seijidantai-attribute";
 
     /** 継続事業明細編集 */
     static readonly PAGE_UPDATE_KEIZOKU_MEISAI: string = this.BASE_PATH + "/update-keizoku-jigyou-meisei";

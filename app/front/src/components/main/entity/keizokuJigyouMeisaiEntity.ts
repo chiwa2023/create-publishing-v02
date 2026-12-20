@@ -1,4 +1,3 @@
-import { convertDateText } from "seijishikin-jp-normalize_common-tool";
 
 interface KeizokuJigyouMeisaiEntityInterface {
 
@@ -111,8 +110,6 @@ class KeizokuJigyouMeisaiEntity implements KeizokuJigyouMeisaiEntityInterface {
 
         const INIT_NUMBER: number = 0;
         const INIT_STRING: string = "";
-        const INIT_BOOLEAN: boolean = false;
-        const INIT_DATE: string = convertDateText(new Date());
 
         this.KeizokuJigyouMeisaiId = INIT_NUMBER;
         this.KeizokuJigyouMeisaiCode = INIT_NUMBER;

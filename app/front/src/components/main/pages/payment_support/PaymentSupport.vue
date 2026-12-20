@@ -20,7 +20,7 @@ const INIT_BOOLEAN: boolean = false;
 // メッセージ表示定数
 // const INQUIRE_FLG: boolean = false;
 // const ERR_MESS_ONLY: boolean = true;
-const MESS_PAGE_NAME: string = "フロア郵便番号追加";
+const MESS_PAGE_NAME: string = "口座支出補助入力";
 const INIT_CALLER: string = "no branch";
 const infoLevel: Ref<number> = ref(MessageConstants.LEVEL_NONE);
 const messageType: Ref<number> = ref(MessageConstants.VIEW_NONE);

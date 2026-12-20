@@ -88,7 +88,6 @@ class KeizokuJigyouMasterEntity implements KeizokuJigyouMasterEntityInterface {
 
         const INIT_NUMBER: number = 0;
         const INIT_STRING: string = "";
-        const INIT_BOOLEAN: boolean = false;
 
         this.keizokuJigyouId = INIT_NUMBER;
         this.keizokuJigyouCode = INIT_STRING;
