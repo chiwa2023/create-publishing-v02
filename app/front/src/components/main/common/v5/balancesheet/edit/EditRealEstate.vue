@@ -141,6 +141,13 @@ function onEdakbnChange(index: number) {
         message.value = getErrorUniqueIdMessage(index);
     }
 }
+
+function onCancel() {
+    history.back();
+}
+function onSave() {
+    alert("不動産編集処理");
+}
 </script>
 <template>
     <h1>{{ MESS_PAGE_NAME }}</h1><br>
@@ -253,7 +260,7 @@ function onEdakbnChange(index: number) {
 
                     <td><button>参照</button></td>
                     <td><button @click="onEdit(editEntity, index)">編集{{ convertRequiredString(editEntity.isEditRequire)
-                            }}</button>
+                    }}</button>
                     </td>
                 </tr>
             </tbody>
@@ -263,6 +270,12 @@ function onEdakbnChange(index: number) {
     <!-- ページング -->
     <PagingControl :all-count="allCount" :limit="limit" :page-number="pageNumber"
         @send-paging-number="recievePagingNumber"></PagingControl>
+
+    <!-- フッタ -->
+    <div class="footer">
+        <button class="footer-button" @click="onCancel">キャンセル</button>
+        <button class="footer-button left-space" @click="onSave">送信</button>
+    </div>
 
     <div class="one-line">
         <input type="number" v-model="showIndex"><button @click="onShowEntity" class="left-space">押す</button>

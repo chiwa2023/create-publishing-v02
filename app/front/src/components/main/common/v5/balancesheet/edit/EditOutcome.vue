@@ -290,6 +290,13 @@ function recieveSave(savedEntity: BalancesheetOutcomeV05BaseEntityInterface, ind
 function recieveCancel() {
     isShow.value = false;
 }
+
+function onCancel() {
+    history.back();
+}
+function onSave() {
+    alert("支出保存処理");
+}
 </script>
 <template>
     <h1>{{ MESS_PAGE_NAME }}</h1><br>
@@ -420,6 +427,12 @@ function recieveCancel() {
     <!-- ページング -->
     <PagingControl :all-count="allCount" :limit="limit" :page-number="pageNumber"
         @send-paging-number="recievePagingNumber"></PagingControl>
+
+    <!-- フッタ -->
+    <div class="footer">
+        <button class="footer-button" @click="onCancel">キャンセル</button>
+        <button class="footer-button left-space" @click="onSave">送信</button>
+    </div>
 
     <div class="one-line">
         <input type="number" v-model="showIndex"><button @click="onShowEntity" class="left-space">押す</button>

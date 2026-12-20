@@ -17,7 +17,9 @@ const routes = [
     // 編集
     { path: RoutePathConstants.PAGE_EDIT_BALANCESHEET_V05, name: "EditBalancesheet", component: () => import("./components/main/pages/v5/edit/EditBalancesheet.vue") },
     // CSVアップロード
-    { path: RoutePathConstants.PAGE_UPLOAD_CSV, name: "FileUpload", component: () => import("./components/main/pages/file/FileUpload.vue") },
+    { path: RoutePathConstants.PAGE_UPLOAD_CSV, name: "CsvBalancesheetData", component: () => import("./components/main/pages/file/CsvBalancesheetData.vue") },
+    // 書証アップロード
+    { path: RoutePathConstants.PAGE_UPLOAD_OTHER, name: "ShoshouFile", component: () => import("./components/main/pages/file/ShoshouFile.vue") },
 
     /** 政治資金収支報告書V05View */
     { path: RoutePathConstants.PAGE_SHUUSHI_V05_01, name: "ViewV05Youshiki01", component: () => import("./components/main/common/v5/balancesheet/view/ViewV05Youshiki01.vue") },

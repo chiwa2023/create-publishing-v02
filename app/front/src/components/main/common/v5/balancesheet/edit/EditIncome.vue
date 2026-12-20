@@ -312,6 +312,12 @@ function recieveCancel() {
     isShow.value = false;
 }
 
+function onCancel() {
+    history.back();
+}
+function onSave() {
+    alert("収入編集処理");
+}
 </script>
 <template>
     <h1>{{ MESS_PAGE_NAME }}</h1><br>
@@ -459,6 +465,12 @@ function recieveCancel() {
 
     <div class="one-line">
         <input type="number" v-model="showIndex"><button @click="onShowEntity" class="left-space">押す</button>
+    </div>
+
+    <!-- フッタ -->
+    <div class="footer">
+        <button class="footer-button" @click="onCancel">キャンセル</button>
+        <button class="footer-button left-space" @click="onSave">送信</button>
     </div>
 
     <!-- メッセージ -->

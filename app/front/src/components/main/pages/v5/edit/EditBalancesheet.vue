@@ -29,12 +29,13 @@ const BLANK: string = "";
 // const limit: Ref<number> = ref(SEARCH_LIMIT);
 
 
-const worksType: Ref<String> = ref(BLANK);
 
 const typeIncome: string = "1";
 const typeOutcome: string = "2";
 const typeEstate: string = "3";
 const typeRealEstate: string = "4";
+
+const worksType: Ref<String> = ref(typeIncome);
 
 const viewIncome: ComputedRef<boolean> = computed(() => typeIncome === worksType.value);
 const viewOutcome: ComputedRef<boolean> = computed(() => typeOutcome === worksType.value);

@@ -114,18 +114,41 @@ const disableKbnEda: ComputedRef<boolean> = computed(() => {
 });
 
 function onYoushikiSelect() {
+
+    switch (youshikiKbn.value) {
+        case ShuushiDocV5YoushikiKbnConstants.KEIJO_KEIHI:
+            listKbnEda.value = listKbnEdaKeijouKeihi;
+            break;
+        case ShuushiDocV5YoushikiKbnConstants.SEIJIKATSUDOUHI:
+            listKbnEda.value = listKbnEdaSeijiKatsudouhi;
+            break;
+        case ShuushiDocV5YoushikiKbnConstants.KOUFUKIN_SHISHUTSU:
+            listKbnEda.value = listKbnEdaKoufukin;
+            break;
+    }
+
     emits("sendYoushikiKbnInterface", youshikiKbn.value, youshikiKbnEda.value, props.index);
 }
+
+const width: ComputedRef<string> = computed(() => {
+
+    if (0 <= props.index) {
+        // テーブルセルの時はいっぱいまで
+        return "width: 100%;";
+    } else {
+        // 入力項目としてはほどほどのサイズで
+        return "width: 75%;";
+    }
+}); 
 </script>
 <template>
     <div class="form-group-vertical">
-        <select v-model="youshikiKbn" @change="onYoushikiSelect">
+        <select v-model="youshikiKbn" @change="onYoushikiSelect" :style="width">
             <option v-for="dto in listYoushikiKbn" :key="dto.value" :value="dto.value"> {{ dto.text }}</option>
         </select>
         <select v-model="youshikiKbnEda" :disabled="disableKbnEda" style="width: 50%;" @change="onYoushikiSelect">
             <option v-for="dto in listKbnEda" :key="dto.value" :value="dto.value"> {{ dto.text }}</option>
         </select>
     </div>
-
 </template>
 <style scoped></style>
