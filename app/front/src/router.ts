@@ -98,6 +98,12 @@ const routes = [
     { path: RoutePathConstants.PAGE_EDIT_KANRENSHA_ATTRIBUTE, name: "EditKanrenshaAttribute", component: () => import("./components/main/pages/kanrensha_attribute/EditKanrenshaAttribute.vue") },
     /** 自団体追加属性 */
     { path: RoutePathConstants.PAGE_EDIT_SEIJIDANTAI_ATTRIBUTE, name: "EditSeijidantaiAttribute", component: () => import("./components/main/pages/seijidanatai_attribute/EditSeijidantaiAttribute.vue") },
+    /** 年下限団体固有設定 */
+    { path: RoutePathConstants.PAGE_EDIT_SEIJIDANTAI_PUBLISHING_SETTING, name: "EditPublishingSetteingSeijidantai", component: () => import("./components/main/pages/seijidanatai_attribute/EditPublishingSetteingSeijidantai.vue") },
+
+    /** 収支報告書年下限 */
+    { path: RoutePathConstants.PAGE_UPDATE_PUBLISH_KAGEN, name: "UpdatePublishingSetteing", component: () => import("./components/main/pages/v5/setting/UpdatePublishingSetteing.vue") },
+
 
     /** 継続事業 */
     { path: RoutePathConstants.PAGE_UPDATE_KEIZOKU_MEISAI, name: "UpdateJigyouMeisai", component: () => import("./components/main/pages/keizokujigyou/UpdateJigyouMeisai.vue") },

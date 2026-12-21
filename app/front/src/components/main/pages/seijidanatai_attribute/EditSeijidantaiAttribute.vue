@@ -125,6 +125,11 @@ function onKeizokujigyouEdit() {
     router.push(RoutePathConstants.PAGE_EDIT_KEIZOKU_MASTER);
 }
 
+function onEditPublishingSetting() {
+    router.push(RoutePathConstants.PAGE_EDIT_SEIJIDANTAI_PUBLISHING_SETTING);
+}
+
+
 function onCancel() {
     history.back();
 }
@@ -219,6 +224,11 @@ function onSave() {
         </div>
     </div>
     <ViewFinancialOrg :is-over-view="false" :is-disable-edit="false" :dto="editDto.fincailInfoDto"></ViewFinancialOrg>
+
+    <h3>収支報告書表示下限</h3>
+    <div class="one-line-scroll">
+        <button @click="onEditPublishingSetting">収支報告書表示下限設定ページへ</button>
+    </div>
 
     <div class="footer">
         <button class="footer-button left-space" @click="onCancel">キャンセル</button>

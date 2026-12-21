@@ -110,6 +110,12 @@ export default class RoutePathConstants {
     /** 自団体追加属性 */
     static readonly PAGE_EDIT_SEIJIDANTAI_ATTRIBUTE: string = this.BASE_PATH + "/edit-seijidantai-attribute";
 
+    /** 自団体表示下限 */
+    static readonly PAGE_EDIT_SEIJIDANTAI_PUBLISHING_SETTING: string = this.BASE_PATH + "/edit-seijidantai-publishing-setting";
+
+    /** 全体表示下限 */
+    static readonly PAGE_UPDATE_PUBLISH_KAGEN: string = this.BASE_PATH + "/update-publish-limit";
+
     /** 継続事業明細編集 */
     static readonly PAGE_UPDATE_KEIZOKU_MEISAI: string = this.BASE_PATH + "/update-keizoku-jigyou-meisei";
 

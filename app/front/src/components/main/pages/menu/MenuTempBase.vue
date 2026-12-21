@@ -109,13 +109,16 @@ function onTransfer() {
         <div class="menu-container">
             <div class="menu-section">
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_KANRENSHA_ATTRIBUTE>関連者追加属性</RouterLink>
+                <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_SEIJIDANTAI_PUBLISHING_SETTING>
+                    収支報告書表示下限団体設定</RouterLink>
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_KEIZOKU_MASTER>継続事業マスタ</RouterLink>
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_KEIZOKU_MEISAII>継続事業マスタ詳細</RouterLink>
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_UPDATE_KEIZOKU_MEISAI>継続事業明細修正</RouterLink>
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_PAYMENT_SUPPORT>支出処理補助</RouterLink>
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_ESTABLISH_SEIJIDANTAI>政治団体登録</RouterLink>
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_SEIJIDANTAI>政治団体編集</RouterLink>
-                <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_SEIJIDANTAI_ATTRIBUTE>政治団体追加属性</RouterLink>
+                <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_SEIJIDANTAI_ATTRIBUTE>政治団体追加属性
+                </RouterLink>
             </div>
         </div>
     </div>
@@ -126,6 +129,7 @@ function onTransfer() {
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_EDIT_FINANCIAL_ORG>金融機関編集</RouterLink>
                 <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_REGIST_BULK_FINANCIAL_ORG>金融機関CSV一括修正
                 </RouterLink>
+                <RouterLink class="menu-item" :to=RoutePathConstants.PAGE_UPDATE_PUBLISH_KAGEN>収支報告書下限編集</RouterLink>
             </div>
         </div>
     </div>
